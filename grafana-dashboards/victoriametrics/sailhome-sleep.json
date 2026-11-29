@@ -1850,7 +1850,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(WITH (c = (avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "A",
      "legendFormat": "{{source}}",
      "format": "time_series",
@@ -1973,7 +1973,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(WITH (c = (avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(WITH (c = (last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "A",
      "legendFormat": "{{source}}",
      "format": "time_series",
@@ -2096,7 +2096,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(WITH (c = ((avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) / 2 + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(WITH (c = ((last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) / 2 + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "A",
      "legendFormat": "{{source}}",
      "format": "time_series",
@@ -2230,7 +2230,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -12h) / 60, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -1d) / 60, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "A",
      "legendFormat": "{{source}}",
      "format": "time_series",

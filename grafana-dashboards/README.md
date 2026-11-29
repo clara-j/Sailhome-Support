@@ -6,6 +6,7 @@ Ready-made Grafana dashboards for the data Sailhome sends, one folder per kind o
 |---|---|---|
 | PostgreSQL | [Sailhome — Sleep](postgresql/sailhome-sleep.json) | Last night, stages through the night, trends, bedtime and wake time, overnight signals such as wrist temperature and HRV, and a side-by-side comparison of two sleep sources |
 | VictoriaMetrics | [Sailhome — Sleep (VictoriaMetrics)](victoriametrics/sailhome-sleep.json) | The same panels, from VictoriaMetrics |
+| VictoriaMetrics | [Sailhome — Sleep · Family](victoriametrics/sailhome-sleep-family.json) | Everyone sending to the same dataset side by side: last night, 7-night trends, schedule, averages and overnight signals, one line per person |
 
 More dashboards, and a version for InfluxDB, will follow.
 
@@ -62,5 +63,15 @@ to compare.
 - Source names show as their labels for less common apps (for example `sleep plus plus`).
 - Heart rate and HRV during sleep are sampled every few minutes, so their averages can differ slightly from the
   PostgreSQL version. Very long time ranges are slower.
+
+## Sailhome — Sleep · Family (VictoriaMetrics)
+
+For a household where several people send to the same server and dataset, each under their own name. Every panel
+shows each chosen person, so you can compare them.
+
+Import it the same way as the VictoriaMetrics Sleep dashboard, then choose **People** (all by default) and one
+**Source** (Apple Watch by default). Each person keeps the same colour on every chart. Trends are 7-night averages,
+so one short night doesn't hide the pattern; "Time asleep, night by night" shows single nights. Night works as in
+the other dashboards.
 
 Found a problem or have an idea for a dashboard? Open an issue (see [Getting help](../docs/help.md)).
