@@ -1,0 +1,4459 @@
+{
+ "uid": "sailhome-sleep-vm",
+ "title": "Sailhome \u2014 Sleep (VictoriaMetrics)",
+ "tags": [
+  "sailhome",
+  "sleep"
+ ],
+ "timezone": "utc",
+ "description": "Sleep from the Sailhome app, in VictoriaMetrics. Nights are stamped 12:00 UTC on the morning they ended, so the dashboard runs in UTC; clock times use each night's own time zone. Night counts back from the end of the time range. Sources are never added together.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-90d",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "prometheus",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds, db)",
+    "query": "label_values(health_sleep_night_asleep_seconds, db)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "Sailhome",
+     "value": "Sailhome"
+    },
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "User",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds{db=\"$db\"}, user)",
+    "query": "label_values(health_sleep_night_asleep_seconds{db=\"$db\"}, user)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "query": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "apple_watch"
+     ],
+     "value": [
+      "apple_watch"
+     ]
+    },
+    "options": []
+   },
+   {
+    "name": "model",
+    "label": "Device",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\"}, model)",
+    "query": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\"}, model)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": true,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": [],
+    "allValue": ".*"
+   },
+   {
+    "name": "night",
+    "label": "Night",
+    "type": "custom",
+    "query": "Last night : 0, 1 night before : 1, 2 nights before : 2, 3 nights before : 3, 4 nights before : 4, 5 nights before : 5, 6 nights before : 6, 7 nights before : 7, 8 nights before : 8, 9 nights before : 9, 10 nights before : 10, 11 nights before : 11, 12 nights before : 12, 13 nights before : 13, 14 nights before : 14, 15 nights before : 15, 16 nights before : 16, 17 nights before : 17, 18 nights before : 18, 19 nights before : 19, 20 nights before : 20, 21 nights before : 21, 22 nights before : 22, 23 nights before : 23, 24 nights before : 24, 25 nights before : 25, 26 nights before : 26, 27 nights before : 27, 28 nights before : 28, 29 nights before : 29, 30 nights before : 30, 31 nights before : 31, 32 nights before : 32, 33 nights before : 33, 34 nights before : 34, 35 nights before : 35, 36 nights before : 36, 37 nights before : 37, 38 nights before : 38, 39 nights before : 39, 40 nights before : 40, 41 nights before : 41, 42 nights before : 42, 43 nights before : 43, 44 nights before : 44, 45 nights before : 45, 46 nights before : 46, 47 nights before : 47, 48 nights before : 48, 49 nights before : 49, 50 nights before : 50, 51 nights before : 51, 52 nights before : 52, 53 nights before : 53, 54 nights before : 54, 55 nights before : 55, 56 nights before : 56, 57 nights before : 57, 58 nights before : 58, 59 nights before : 59, 60 nights before : 60",
+    "hide": 0,
+    "multi": false,
+    "includeAll": false,
+    "current": {
+     "text": "Last night",
+     "value": "0"
+    },
+    "options": []
+   },
+   {
+    "name": "sourceA",
+    "label": "Compare: A",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "query": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "apple_watch",
+     "value": "apple_watch"
+    },
+    "options": []
+   },
+   {
+    "name": "sourceB",
+    "label": "Compare: B",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "query": "label_values(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 2,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "nightstart",
+    "label": "nightstart",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "query_result(min(last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) / 3600)",
+    "query": "query_result(min(last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) / 3600)",
+    "refresh": 2,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 2,
+    "regex": "/^\\{\\} (\\S+) /",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "nightend",
+    "label": "nightend",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "query_result(max(last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) / 3600)",
+    "query": "query_result(max(last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) / 3600)",
+    "refresh": 2,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 2,
+    "regex": "/^\\{\\} (\\S+) /",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "abstart",
+    "label": "abstart",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "query_result(min(last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$sourceA|$sourceB\"}[1d] offset ${night}d)) / 3600)",
+    "query": "query_result(min(last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$sourceA|$sourceB\"}[1d] offset ${night}d)) / 3600)",
+    "refresh": 2,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 2,
+    "regex": "/^\\{\\} (\\S+) /",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "abend",
+    "label": "abend",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "query_result(max(last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$sourceA|$sourceB\"}[1d] offset ${night}d)) / 3600)",
+    "query": "query_result(max(last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$sourceA|$sourceB\"}[1d] offset ${night}d)) / 3600)",
+    "refresh": 2,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 2,
+    "regex": "/^\\{\\} (\\S+) /",
+    "current": {},
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Last night",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Time asleep",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each. Core, deep, REM and unstaged sleep.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "dtdurations",
+     "noValue": "Not recorded",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "In bed",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each. Only some sources record time in bed.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\", stage=\"in_bed\"}[1d] offset ${night}d), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "dtdurations",
+     "noValue": "Not recorded",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Deep",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 7,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\", stage=\"deep\"}[1d] offset ${night}d), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "dtdurations",
+     "noValue": "Not recorded",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "REM",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\", stage=\"rem\"}[1d] offset ${night}d), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "dtdurations",
+     "noValue": "Not recorded",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Awakenings",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each. Times awake between falling asleep and waking.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 13,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(last_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Bedtime",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each. Fell asleep, local time where the night happened.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) % 86400) (c + 86400 * (c < bool 43200)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "time:HH:mm",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Wake time",
+   "description": "The night chosen in Night (counted back from the end of the time range), for the selected sources, one value each. Last asleep, local time where the night happened.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (c = (last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d)) % 86400) (c) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "time:HH:mm",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Night against the 30 nights before it",
+   "description": "Minutes, except awakenings. The average is over the 30 days before the chosen night, for each source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 24,
+    "h": 11
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (source, measure, ord) (label_transform(label_map(union(label_set(last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d), \"measure\", \"Time asleep\", \"ord\", \"0\") / 60, label_map(label_copy(label_map(label_copy(last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d), \"stage\", \"measure\"), \"measure\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\"), \"stage\", \"ord\"), \"ord\", \"in_bed\", \"1\", \"deep\", \"2\", \"core\", \"3\", \"rem\", \"4\", \"awake\", \"5\", \"asleep_unspecified\", \"6\") / 60, label_set(last_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d] offset ${night}d), \"measure\", \"Awakenings\", \"ord\", \"7\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \"))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (source, measure, ord) (label_transform(label_map(union(label_set(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[30d] offset ${night}d1d), \"measure\", \"Time asleep\", \"ord\", \"0\") / 60, label_map(label_copy(label_map(label_copy(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[30d] offset ${night}d1d), \"stage\", \"measure\"), \"measure\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\"), \"stage\", \"ord\"), \"ord\", \"in_bed\", \"1\", \"deep\", \"2\", \"core\", \"3\", \"rem\", \"4\", \"awake\", \"5\", \"asleep_unspecified\", \"6\") / 60, label_set(avg_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[30d] offset ${night}d1d), \"measure\", \"Awakenings\", \"ord\", \"7\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \"))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(30-night average|Difference)$"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Source"
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "calculateField",
+     "options": {
+      "mode": "binary",
+      "alias": "Difference",
+      "binary": {
+       "left": "Value #A",
+       "operator": "-",
+       "right": "Value #B"
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "ord"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "ord": true
+      },
+      "indexByName": {
+       "source": 0,
+       "measure": 1,
+       "Value #A": 2,
+       "Value #B": 3,
+       "Difference": 4
+      },
+      "renameByName": {
+       "source": "Source",
+       "measure": "Measure",
+       "Value #A": "Chosen night",
+       "Value #B": "30-night average"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Night detail",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 17
+   },
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "trend",
+   "title": "Stages through the night",
+   "description": "Minute by minute for the chosen night, one line per selected source, so sources can be compared. Lower is deeper: 1 deep \u00b7 2 core \u00b7 2.5 asleep (no stage) \u00b7 3 REM \u00b7 4 awake \u00b7 5 in bed. Hours count from the earliest source falling asleep.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(((WITH (s = last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1m])) (s == bool 6) + 2 * (s == bool 5) + 2.5 * (s == bool 2) + 3 * (s == bool 4) + 4 * (s == bool 3) + 5 * (s == bool 1)) and on() (time() >= $nightstart * 3600 - 1800) and on() (time() <= $nightend * 3600 + 1800)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")[3d:1m] offset ${night}d",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "((time() - $nightstart * 3600) / 3600 and on() (time() >= $nightstart * 3600 - 1800) and on() (time() <= $nightend * 3600 + 1800))[3d:1m] offset ${night}d",
+     "refId": "B",
+     "legendFormat": "hours",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "stepAfter",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hours after falling asleep"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "h"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!Hours after falling asleep).*$"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "Deep",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2": {
+            "text": "Core",
+            "index": 1
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2.5": {
+            "text": "Asleep",
+            "index": 2
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3": {
+            "text": "REM",
+            "index": 3
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4": {
+            "text": "Awake",
+            "index": 4
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5": {
+            "text": "In bed",
+            "index": 5
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "0.5": {
+            "text": " ",
+            "index": 10
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "1.5": {
+            "text": " ",
+            "index": 11
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3.5": {
+            "text": " ",
+            "index": 12
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4.5": {
+            "text": " ",
+            "index": 13
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5.5": {
+            "text": " ",
+            "index": 14
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "min",
+        "value": 0.5
+       },
+       {
+        "id": "max",
+        "value": 5.5
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "displayName",
+        "value": "${__field.labels.source}"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Hours after falling asleep",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "Time",
+      "mode": "outer"
+     }
+    },
+    {
+     "id": "calculateField",
+     "options": {
+      "mode": "binary",
+      "alias": "Hours after falling asleep",
+      "binary": {
+       "left": "hours",
+       "operator": "*",
+       "right": "1"
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "hours": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "row",
+   "title": "Trends",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 27
+   },
+   "panels": []
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Time asleep per night",
+   "description": "Each selected source, with a 7-night average (dashed).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \") / 3600",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[7d] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \") / 3600",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-night average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*7-night average"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Time asleep, best available source",
+   "description": "One value per night from the best source that recorded it (Apple Watch, then Ultrahuman, then AutoSleep, then others), ignoring the Source selector. A blend: a step can come from a change of source. Colours show which source each night came from.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 28,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"apple_watch\"}[$__interval] offset -12h)) or on() max by (source) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"ultrahuman\"}[$__interval] offset -12h)) or on() max by (source) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"autosleep\"}[$__interval] offset -12h)) or on() max by (source) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source!~\"apple_watch|ultrahuman|autosleep\"}[$__interval] offset -12h)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \") / 3600",
+     "refId": "A",
+     "legendFormat": "Best available \u00b7 {{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "points",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Stages per night \u00b7 $source",
+   "description": "Stacked: the bars add up to the night's time asleep and awake. Repeats for each selected source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (stage) (avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\", stage=~\"deep|core|rem|asleep_unspecified|awake\"}[$__interval] offset -12h)), \"stage\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\") / 3600",
+     "refId": "A",
+     "legendFormat": "{{stage}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Deep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "dark-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Core$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*REM$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "light-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Awake$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Asleep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "repeat": "source",
+   "repeatDirection": "h",
+   "maxPerRow": 2
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Stage share of time asleep \u00b7 $source",
+   "description": "Each stage as a share of the night's time asleep, so long and short nights compare. Sources that record no stages show only Asleep.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(WITH (s = max by (stage) (avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\", stage=~\"deep|core|rem|asleep_unspecified\"}[$__interval] offset -12h))) 100 * s / ignoring(stage) group_left sum(s), \"stage\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\")",
+     "refId": "A",
+     "legendFormat": "{{stage}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Deep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "dark-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Core$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*REM$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "light-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Awake$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Asleep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "repeat": "source",
+   "repeatDirection": "h",
+   "maxPerRow": 2
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Awakenings per night",
+   "description": "Times awake between first falling asleep and final waking.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 52,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "row",
+   "title": "Schedule and consistency",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 58
+   },
+   "panels": []
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Bedtime",
+   "description": "When sleep began. Local time where each night happened (from the night's own time zone). After midnight reads 24h or more (25h is 1:00).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (c = (avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Wake time",
+   "description": "When sleep ended. Local time where each night happened (from the night's own time zone).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (c = (avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Sleep midpoint",
+   "description": "Halfway between falling asleep and waking: a steady body clock keeps it steady. Local time where each night happened (from the night's own time zone).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (c = ((avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h) + avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) / 2 + avg_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0,
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "0h",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Bedtime variation (7 nights)",
+   "description": "Standard deviation of bedtime over the last 7 nights, in minutes. Lower is more regular.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 67,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -12h) / 60, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "m"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "type": "barchart",
+   "title": "Time asleep by night of the week",
+   "description": "Average over the selected range. A night belongs to the evening it starts.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 67,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 3))[$__range:1d]) / 3600, \"night\", \"Mon\", \"dow\", \"1\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 4))[$__range:1d]) / 3600, \"night\", \"Tue\", \"dow\", \"2\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 5))[$__range:1d]) / 3600, \"night\", \"Wed\", \"dow\", \"3\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 6))[$__range:1d]) / 3600, \"night\", \"Thu\", \"dow\", \"4\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 0))[$__range:1d]) / 3600, \"night\", \"Fri\", \"dow\", \"5\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 1))[$__range:1d]) / 3600, \"night\", \"Sat\", \"dow\", \"6\"), label_set(avg_over_time(max by (source) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[1d]) and on() (day_of_week() == 2))[$__range:1d]) / 3600, \"night\", \"Sun\", \"dow\", \"7\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "h",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Night of",
+    "orientation": "vertical",
+    "groupWidth": 0.7,
+    "barWidth": 0.9,
+    "showValue": "never",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "dow"
+       }
+      ]
+     }
+    },
+    {
+     "id": "groupingToMatrix",
+     "options": {
+      "rowField": "night",
+      "columnField": "source",
+      "valueField": "Value",
+      "emptyValue": "null"
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "night\\source": "Night of"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "row",
+   "title": "Overnight signals",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 75
+   },
+   "panels": []
+  },
+  {
+   "id": 25,
+   "type": "timeseries",
+   "title": "Sleeping wrist temperature, against baseline",
+   "description": "Each night's reading minus the average of the 28 days before it. A run of nights well above 0 often comes with illness, strain or alcohol.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 76,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\"}[$__interval] offset -12h)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\"}[28d] offset 12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      },
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "unit": "celsius"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Respiratory rate",
+   "description": "Breaths per minute, average of each day's readings (the Watch measures it while you sleep).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 76,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\"}[$__interval] offset -$__interval), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Breathing disturbances",
+   "description": "Per night, from the Watch. Higher values over many nights are worth mentioning to a doctor.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=\"$user\"}[$__interval] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 28,
+   "type": "timeseries",
+   "title": "Heart rate during sleep",
+   "description": "Beats per minute while any selected source shows you asleep, per heart rate source. Sampled every few minutes, so very long ranges are slower.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}[10m]) and on() count(last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) >= 4))[$__interval:0.004i] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "Average \u00b7 {{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(min_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}[10m]) and on() count(last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) >= 4))[$__interval:0.004i] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "Lowest \u00b7 {{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^Lowest.*"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "maxDataPoints": 300
+  },
+  {
+   "id": 29,
+   "type": "timeseries",
+   "title": "HRV during sleep",
+   "description": "Average HRV (SDNN) while any selected source shows you asleep. The Watch takes only a few readings a night.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(avg_over_time((last_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\"}[10m]) and on() count(last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$source\", model=~\"$model\"}[10m]) >= 4))[$__interval:0.004i] offset -12h), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "Average \u00b7 {{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "maxDataPoints": 300
+  },
+  {
+   "id": 30,
+   "type": "row",
+   "title": "Sources and coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 92
+   },
+   "panels": []
+  },
+  {
+   "id": 31,
+   "type": "timeseries",
+   "title": "Nights recorded, by source",
+   "description": "Every source the user has, whatever is selected, per 30 days or more on long ranges. Shows which source covers which years.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 93,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}[$__interval])), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "30d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "none",
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "type": "table",
+   "title": "Sources and devices",
+   "description": "All time. Device is the hardware that recorded the night.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 93,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}[100y]), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(tfirst_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}[100y]) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(tlast_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\"}[100y]) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(First|Last) night$"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "time:YYYY-MM-DD"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Last night",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "db": true,
+       "user": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "source": 0,
+       "model": 1,
+       "Value #A": 2,
+       "Value #B": 3,
+       "Value #C": 4
+      },
+      "renameByName": {
+       "source": "Source",
+       "model": "Device",
+       "Value #A": "Nights",
+       "Value #B": "First night",
+       "Value #C": "Last night"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "type": "row",
+   "title": "Compare sources (A and B)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 101
+   },
+   "panels": []
+  },
+  {
+   "id": 34,
+   "type": "stat",
+   "title": "Nights compared",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 102,
+    "w": 4,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "count_over_time((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])))[$__range:1d])",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "noValue": "0"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 35,
+   "type": "timeseries",
+   "title": "Time asleep, A and B",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 102,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "(max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[$__interval] offset -12h)) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[$__interval] offset -12h))) / 3600",
+     "refId": "A",
+     "legendFormat": "${sourceA} (A)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "(max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[$__interval] offset -12h)) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[$__interval] offset -12h))) / 3600",
+     "refId": "B",
+     "legendFormat": "${sourceB} (B)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 36,
+   "type": "timeseries",
+   "title": "Difference per night (B \u2212 A)",
+   "description": "Only nights both A and B recorded, in the selected range. Positive: B recorded more sleep. The line is the average difference.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 102,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "(max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[$__interval] offset -12h)) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[$__interval] offset -12h))) / 60",
+     "refId": "A",
+     "legendFormat": "B \u2212 A",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "avg_over_time((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d] @ end()) / 60",
+     "refId": "B",
+     "legendFormat": "Average difference",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 60,
+      "lineWidth": 1,
+      "showPoints": "never"
+     },
+     "unit": "m"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Average difference"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 37,
+   "type": "table",
+   "title": "Agreement",
+   "description": "Only nights both A and B recorded, in the selected range. B \u2212 A is the average difference: a bias, one source reading higher. Gap is the average distance apart on a night, either way. Within: share of nights that close. Stage rows only where both sources record stages.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 110,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "union(label_set(count_over_time((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]), \"measure\", \"Time asleep\", \"ord\", \"0\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"deep\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"deep\"}[1d])))[$__range:1d]), \"measure\", \"Deep\", \"ord\", \"1\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"core\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"core\"}[1d])))[$__range:1d]), \"measure\", \"Core\", \"ord\", \"2\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"rem\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"rem\"}[1d])))[$__range:1d]), \"measure\", \"REM\", \"ord\", \"3\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"awake\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"awake\"}[1d])))[$__range:1d]), \"measure\", \"Awake\", \"ord\", \"4\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]), \"measure\", \"Bedtime\", \"ord\", \"5\"), label_set(count_over_time((max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]), \"measure\", \"Wake time\", \"ord\", \"6\"))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "union(label_set(avg_over_time((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Time asleep\", \"ord\", \"0\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"deep\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"deep\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Deep\", \"ord\", \"1\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"core\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"core\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Core\", \"ord\", \"2\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"rem\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"rem\"}[1d])))[$__range:1d]) / 60, \"measure\", \"REM\", \"ord\", \"3\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"awake\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"awake\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Awake\", \"ord\", \"4\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Bedtime\", \"ord\", \"5\"), label_set(avg_over_time((max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]) / 60, \"measure\", \"Wake time\", \"ord\", \"6\"))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "union(label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Time asleep\", \"ord\", \"0\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"deep\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"deep\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Deep\", \"ord\", \"1\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"core\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"core\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Core\", \"ord\", \"2\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"rem\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"rem\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"REM\", \"ord\", \"3\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"awake\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"awake\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Awake\", \"ord\", \"4\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Bedtime\", \"ord\", \"5\"), label_set(avg_over_time(abs((max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d]))))[$__range:1d]) / 60, \"measure\", \"Wake time\", \"ord\", \"6\"))",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "union(label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Time asleep\", \"ord\", \"0\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"deep\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"deep\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Deep\", \"ord\", \"1\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"core\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"core\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Core\", \"ord\", \"2\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"rem\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"rem\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"REM\", \"ord\", \"3\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"awake\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"awake\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Awake\", \"ord\", \"4\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Bedtime\", \"ord\", \"5\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 900)[$__range:1d]), \"measure\", \"Wake time\", \"ord\", \"6\"))",
+     "refId": "D",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "union(label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Time asleep\", \"ord\", \"0\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"deep\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"deep\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Deep\", \"ord\", \"1\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"core\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"core\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Core\", \"ord\", \"2\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"rem\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"rem\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"REM\", \"ord\", \"3\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=\"awake\"}[1d])) - max(avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=\"awake\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Awake\", \"ord\", \"4\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Bedtime\", \"ord\", \"5\"), label_set(100 * avg_over_time((abs((max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])) - max(avg_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))) <= bool 1800)[$__range:1d]), \"measure\", \"Wake time\", \"ord\", \"6\"))",
+     "refId": "E",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(B \u2212 A|Gap)$"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "m"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^Within.*"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Nights"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "ord"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "ord": true
+      },
+      "indexByName": {
+       "measure": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5
+      },
+      "renameByName": {
+       "measure": "Measure",
+       "Value #A": "Nights",
+       "Value #B": "B \u2212 A",
+       "Value #C": "Gap",
+       "Value #D": "Within 15 min",
+       "Value #E": "Within 30 min"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "barchart",
+   "title": "Average minutes per stage, A and B",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 110,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(avg_over_time((max by (stage) (avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\", stage=~\"deep|core|rem|asleep_unspecified|awake\"}[1d])) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[1d])))[$__range:1d]) / 60, \"stage\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(avg_over_time((max by (stage) (avg_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\", stage=~\"deep|core|rem|asleep_unspecified|awake\"}[1d])) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[1d])))[$__range:1d]) / 60, \"stage\", \"deep\", \"Deep\", \"core\", \"Core\", \"rem\", \"REM\", \"awake\", \"Awake\", \"asleep_unspecified\", \"Asleep\", \"in_bed\", \"In bed\")",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "m",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Stage",
+    "orientation": "vertical",
+    "showValue": "auto",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "stage": "Stage",
+       "Value #A": "${sourceA} (A)",
+       "Value #B": "${sourceB} (B)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "xychart",
+   "title": "Time asleep, A against B",
+   "description": "Only nights both A and B recorded, in the selected range. One dot per night. On the diagonal the sources agree; above it B recorded more.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 119,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "(max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[$__interval] offset -12h)) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[$__interval] offset -12h))) / 3600",
+     "refId": "A",
+     "legendFormat": "A",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "(max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceB\"}[$__interval] offset -12h)) and on() max(avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=\"$user\", source=\"$sourceA\"}[$__interval] offset -12h))) / 3600",
+     "refId": "B",
+     "legendFormat": "B",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "show": "points",
+      "pointSize": {
+       "fixed": 6
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": []
+   },
+   "options": {
+    "mapping": "auto",
+    "series": [
+     {}
+    ],
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   },
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "Time",
+      "mode": "inner"
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "type": "trend",
+   "title": "Stages through the chosen night, A and B",
+   "description": "The chosen night from both sources. 1 deep \u00b7 2 core \u00b7 2.5 asleep (no stage) \u00b7 3 REM \u00b7 4 awake \u00b7 5 in bed.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 119,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(((WITH (s = last_over_time(health_sleep_stage_state{db=\"$db\", user=\"$user\", source=~\"$sourceA|$sourceB\", model=~\"$model\"}[1m])) (s == bool 6) + 2 * (s == bool 5) + 2.5 * (s == bool 2) + 3 * (s == bool 4) + 4 * (s == bool 3) + 5 * (s == bool 1)) and on() (time() >= $abstart * 3600 - 1800) and on() (time() <= $abend * 3600 + 1800)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")[3d:1m] offset ${night}d",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "((time() - $abstart * 3600) / 3600 and on() (time() >= $abstart * 3600 - 1800) and on() (time() <= $abend * 3600 + 1800))[3d:1m] offset ${night}d",
+     "refId": "B",
+     "legendFormat": "hours",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "stepAfter",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hours after falling asleep"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "h"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!Hours after falling asleep).*$"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "Deep",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2": {
+            "text": "Core",
+            "index": 1
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2.5": {
+            "text": "Asleep",
+            "index": 2
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3": {
+            "text": "REM",
+            "index": 3
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4": {
+            "text": "Awake",
+            "index": 4
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5": {
+            "text": "In bed",
+            "index": 5
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "0.5": {
+            "text": " ",
+            "index": 10
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "1.5": {
+            "text": " ",
+            "index": 11
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3.5": {
+            "text": " ",
+            "index": 12
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4.5": {
+            "text": " ",
+            "index": 13
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5.5": {
+            "text": " ",
+            "index": 14
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "min",
+        "value": 0.5
+       },
+       {
+        "id": "max",
+        "value": 5.5
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "displayName",
+        "value": "${__field.labels.source}"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Hours after falling asleep",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "Time",
+      "mode": "outer"
+     }
+    },
+    {
+     "id": "calculateField",
+     "options": {
+      "mode": "binary",
+      "alias": "Hours after falling asleep",
+      "binary": {
+       "left": "hours",
+       "operator": "*",
+       "right": "1"
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "hours": true
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}
