@@ -1,0 +1,3906 @@
+{
+ "uid": "sailhome-sleep",
+ "title": "Sailhome \u2014 Sleep",
+ "tags": [
+  "sailhome",
+  "sleep"
+ ],
+ "timezone": "utc",
+ "description": "Sleep from the Sailhome app, in PostgreSQL. Nights are stamped 12:00 UTC on the morning they ended, so the dashboard runs in UTC; clock times use each night's own time zone. Sources are never added together.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-90d",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "grafana-postgresql-datasource",
+    "regex": "/Apple Telemetry/",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT DISTINCT db FROM sailhome_samples_series WHERE metric LIKE 'health_sleep%' ORDER BY 1",
+    "query": "SELECT DISTINCT db FROM sailhome_samples_series WHERE metric LIKE 'health_sleep%' ORDER BY 1",
+    "refresh": 1,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "User",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT DISTINCT user_name FROM sailhome_samples_series WHERE db = '$db' AND metric LIKE 'health_sleep%' ORDER BY 1",
+    "query": "SELECT DISTINCT user_name FROM sailhome_samples_series WHERE db = '$db' AND metric LIKE 'health_sleep%' ORDER BY 1",
+    "refresh": 1,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch') DESC, max(d.day) DESC",
+    "query": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch') DESC, max(d.day) DESC",
+    "refresh": 1,
+    "sort": 0,
+    "multi": true,
+    "includeAll": false,
+    "hide": 0,
+    "current": {
+     "text": [
+      "Apple Watch"
+     ],
+     "value": [
+      "apple_watch"
+     ]
+    },
+    "options": []
+   },
+   {
+    "name": "model",
+    "label": "Device",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT DISTINCT model FROM sailhome_samples_series\nWHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_night_asleep_seconds' AND source IN ($source)\nORDER BY 1",
+    "query": "SELECT DISTINCT model FROM sailhome_samples_series\nWHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_night_asleep_seconds' AND source IN ($source)\nORDER BY 1",
+    "refresh": 1,
+    "sort": 0,
+    "multi": true,
+    "includeAll": true,
+    "hide": 0,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": []
+   },
+   {
+    "name": "night",
+    "label": "Night",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT to_char(time AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS __value,\n       to_char(time AT TIME ZONE 'UTC', 'Dy DD Mon YYYY') AS __text\nFROM (SELECT DISTINCT time FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_asleep_seconds') n\nORDER BY time DESC LIMIT 120",
+    "query": "SELECT to_char(time AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS __value,\n       to_char(time AT TIME ZONE 'UTC', 'Dy DD Mon YYYY') AS __text\nFROM (SELECT DISTINCT time FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_asleep_seconds') n\nORDER BY time DESC LIMIT 120",
+    "refresh": 1,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "sourceA",
+    "label": "Compare: A",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch') DESC, max(d.day) DESC",
+    "query": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch') DESC, max(d.day) DESC",
+    "refresh": 1,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "current": {
+     "text": "Apple Watch",
+     "value": "apple_watch"
+    },
+    "options": []
+   },
+   {
+    "name": "sourceB",
+    "label": "Compare: B",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "${ds}"
+    },
+    "definition": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch'), max(d.day) DESC",
+    "query": "SELECT initcap(replace(s.source, '_', ' ')) AS __text, s.source AS __value\nFROM sailhome_samples_series s JOIN sailhome_samples_daily d ON d.series_id = s.id\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.metric = 'health_sleep_night_asleep_seconds'\nGROUP BY s.source\nORDER BY (s.source = 'apple_watch'), max(d.day) DESC",
+    "refresh": 1,
+    "sort": 0,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "current": {},
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Last night",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Time asleep",
+   "description": "The night chosen in Night, for the selected sources (one value each). Core, deep, REM and unstaged sleep.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT initcap(replace(source, '_', ' ')) AS \"Source\", CASE WHEN value < 3600 THEN floor(value / 60)::int || ' min' ELSE floor(value / 3600)::int || ' h ' || lpad((floor(value / 60)::int % 60)::text, 2, '0') || ' min' END AS \"Value\" FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC' AND metric = 'health_sleep_night_asleep_seconds' ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "noValue": "Not recorded"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "In bed",
+   "description": "The night chosen in Night, for the selected sources (one value each). Only some sources record time in bed.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT initcap(replace(source, '_', ' ')) AS \"Source\", CASE WHEN value < 3600 THEN floor(value / 60)::int || ' min' ELSE floor(value / 3600)::int || ' h ' || lpad((floor(value / 60)::int % 60)::text, 2, '0') || ' min' END AS \"Value\" FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC' AND metric = 'health_sleep_night_stage_seconds' AND stage = 'in_bed' ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "noValue": "Not recorded"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Deep",
+   "description": "The night chosen in Night, for the selected sources (one value each).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 7,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT initcap(replace(source, '_', ' ')) AS \"Source\", CASE WHEN value < 3600 THEN floor(value / 60)::int || ' min' ELSE floor(value / 3600)::int || ' h ' || lpad((floor(value / 60)::int % 60)::text, 2, '0') || ' min' END AS \"Value\" FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC' AND metric = 'health_sleep_night_stage_seconds' AND stage = 'deep' ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "noValue": "Not recorded"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "REM",
+   "description": "The night chosen in Night, for the selected sources (one value each).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT initcap(replace(source, '_', ' ')) AS \"Source\", CASE WHEN value < 3600 THEN floor(value / 60)::int || ' min' ELSE floor(value / 3600)::int || ' h ' || lpad((floor(value / 60)::int % 60)::text, 2, '0') || ' min' END AS \"Value\" FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC' AND metric = 'health_sleep_night_stage_seconds' AND stage = 'rem' ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "noValue": "Not recorded"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "/^Value$/",
+     "values": true
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Awakenings",
+   "description": "The night chosen in Night, for the selected sources (one value each). Times awake between falling asleep and waking.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 13,
+    "y": 1,
+    "w": 3,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, initcap(replace(source, '_', ' ')) AS metric, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC' AND metric = 'health_sleep_night_awakenings_count'",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Bedtime",
+   "description": "The night chosen in Night, for the selected sources (one value each). Fell asleep, local time where the night happened.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((CASE WHEN mod((s.value + o.value)::bigint, 86400) < 43200 THEN mod((s.value + o.value)::bigint, 86400) + 86400 ELSE mod((s.value + o.value)::bigint, 86400) END) * 1000)::bigint AS value\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_start_timestamp_seconds' AND s.time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "time:HH:mm",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Wake time",
+   "description": "The night chosen in Night, for the selected sources (one value each). Last asleep, local time where the night happened.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((mod((s.value + o.value)::bigint, 86400)) * 1000)::bigint AS value\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_end_timestamp_seconds' AND s.time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "time:HH:mm",
+     "noValue": "Not recorded",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 13,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Night against the 30 nights before it",
+   "description": "Minutes, except awakenings. The average is over the 30 nights before the chosen night, for each source.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 24,
+    "h": 11
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH last AS (\n  SELECT source, metric, stage, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\n    AND metric IN ('health_sleep_night_asleep_seconds', 'health_sleep_night_stage_seconds', 'health_sleep_night_awakenings_count')\n), avg30 AS (\n  SELECT source, metric, stage, avg(value) AS value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model)\n    AND time > ('$night'::date - 30) AT TIME ZONE 'UTC' AND time < ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\n    AND metric IN ('health_sleep_night_asleep_seconds', 'health_sleep_night_stage_seconds', 'health_sleep_night_awakenings_count')\n  GROUP BY 1, 2, 3\n)\nSELECT initcap(replace(l.source, '_', ' ')) AS \"Source\",\n       CASE WHEN l.metric = 'health_sleep_night_asleep_seconds' THEN 'Time asleep'\n            WHEN l.metric = 'health_sleep_night_awakenings_count' THEN 'Awakenings'\n            WHEN l.stage = 'in_bed' THEN 'In bed' WHEN l.stage = 'rem' THEN 'REM'\n            WHEN l.stage = 'asleep_unspecified' THEN 'Asleep (no stage)' ELSE initcap(l.stage) END AS \"Measure\",\n       CASE WHEN l.metric LIKE '%count' THEN l.value ELSE round((l.value / 60)::numeric) END AS \"Last night\",\n       CASE WHEN l.metric LIKE '%count' THEN round(a.value::numeric, 1) ELSE round((a.value / 60)::numeric) END AS \"30-night average\",\n       CASE WHEN l.metric LIKE '%count' THEN round((l.value - a.value)::numeric, 1) ELSE round(((l.value - a.value) / 60)::numeric) END AS \"Difference\",\n       CASE WHEN l.metric LIKE '%count' THEN '' ELSE 'min' END AS \"Unit\"\nFROM last l LEFT JOIN avg30 a ON a.source = l.source AND a.metric = l.metric AND a.stage = l.stage\nORDER BY 1, CASE WHEN l.metric = 'health_sleep_night_asleep_seconds' THEN 0 WHEN l.stage = 'in_bed' THEN 1 WHEN l.stage = 'deep' THEN 2 WHEN l.stage = 'core' THEN 3 WHEN l.stage = 'rem' THEN 4 WHEN l.stage = 'awake' THEN 5 ELSE 6 END",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Difference"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "thresholds"
+        }
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "text",
+           "value": null
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   }
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Night detail",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 17
+   },
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "trend",
+   "title": "Stages through the night",
+   "description": "Minute by minute for the chosen night, one line per selected source, so sources can be compared. Lower is deeper: 1 deep \u00b7 2 core \u00b7 2.5 asleep (no stage) \u00b7 3 REM \u00b7 4 awake \u00b7 5 in bed. Hours count from the earliest source falling asleep.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH w AS (\n  SELECT min(value) FILTER (WHERE metric = 'health_sleep_night_start_timestamp_seconds') AS s,\n         max(value) FILTER (WHERE metric = 'health_sleep_night_end_timestamp_seconds') AS e\n  FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\n)\nSELECT round(((extract(epoch FROM t.time) - w.s) / 3600)::numeric, 3) AS \"Hours after falling asleep\",\n       initcap(replace(t.source, '_', ' ')) AS source,\n       CASE t.value WHEN 6 THEN 1 WHEN 5 THEN 2 WHEN 2 THEN 2.5 WHEN 4 THEN 3 WHEN 3 THEN 4 WHEN 1 THEN 5 END AS stage\nFROM sailhome_samples t, w\nWHERE t.db = '$db' AND t.user_name = '$user' AND t.source IN ($source) AND t.model IN ($model) AND t.metric = 'health_sleep_stage_state'\n  AND t.time BETWEEN to_timestamp(w.s - 1800) AND to_timestamp(w.e + 1800)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "stepAfter",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hours after falling asleep"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "h"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!Hours after falling asleep).*$"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "Deep",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2": {
+            "text": "Core",
+            "index": 1
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2.5": {
+            "text": "Asleep",
+            "index": 2
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3": {
+            "text": "REM",
+            "index": 3
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4": {
+            "text": "Awake",
+            "index": 4
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5": {
+            "text": "In bed",
+            "index": 5
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "0.5": {
+            "text": " ",
+            "index": 10
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "1.5": {
+            "text": " ",
+            "index": 11
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3.5": {
+            "text": " ",
+            "index": 12
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4.5": {
+            "text": " ",
+            "index": 13
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5.5": {
+            "text": " ",
+            "index": 14
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "min",
+        "value": 0.5
+       },
+       {
+        "id": "max",
+        "value": 5.5
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "displayName",
+        "value": "${__field.labels.source}"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Hours after falling asleep",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "transformations": [
+    {
+     "id": "partitionByValues",
+     "options": {
+      "fields": [
+       "source"
+      ],
+      "keepFields": false,
+      "naming": {
+       "asLabels": true
+      }
+     }
+    },
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "Hours after falling asleep",
+      "mode": "outer"
+     }
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "row",
+   "title": "Trends",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 27
+   },
+   "panels": []
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Time asleep per night",
+   "description": "Each selected source, with a 7-night average (dashed).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, initcap(replace(source, '_', ' ')) AS metric, value / 3600 AS value FROM sailhome_samples\nWHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)\nUNION ALL\nSELECT * FROM (SELECT time, metric || ' \u00b7 7-night average' AS metric, avg(value) OVER (PARTITION BY metric ORDER BY time ROWS 6 PRECEDING) AS value FROM (\n  SELECT time, initcap(replace(source, '_', ' ')) AS metric, value / 3600 AS value FROM sailhome_samples\n  WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_asleep_seconds' AND time > $__timeFrom()::timestamptz - interval '7 days' AND $__timeTo()::timestamptz >= time\n) w) v WHERE $__timeFilter(time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*7-night average"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Time asleep, best available source",
+   "description": "One value per night from the best source that recorded it (Apple Watch, then Ultrahuman, then AutoSleep, then others), ignoring the Source selector. A blend: a step can come from a change of source. Colours show which source each night came from.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 28,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT DISTINCT ON (time) time, 'Best available \u00b7 ' || initcap(replace(source, '_', ' ')) AS metric, value / 3600 AS value\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)\nORDER BY time, CASE source WHEN 'apple_watch' THEN 1 WHEN 'ultrahuman' THEN 2 WHEN 'autosleep' THEN 3 ELSE 4 END",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "points",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Stages per night \u00b7 ${source:text}",
+   "description": "Stacked: the bars add up to the night's time asleep and awake. Repeats for each selected source.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, initcap(replace(source, '_', ' ')) || ' \u00b7 ' || CASE stage WHEN 'asleep_unspecified' THEN 'Asleep' WHEN 'rem' THEN 'REM' ELSE initcap(stage) END AS metric, value / 3600 AS value\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN (${source:sqlstring}) AND model IN ($model) AND metric = 'health_sleep_night_stage_seconds' AND stage IN ('deep', 'core', 'rem', 'asleep_unspecified', 'awake') AND $__timeFilter(time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Deep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "dark-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Core$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*REM$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "light-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Awake$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Asleep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "repeat": "source",
+   "repeatDirection": "h",
+   "maxPerRow": 2
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Stage share of time asleep \u00b7 ${source:text}",
+   "description": "Each stage as a share of the night's time asleep, so long and short nights compare. Sources that record no stages show only Asleep.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, CASE stage WHEN 'asleep_unspecified' THEN 'Asleep' WHEN 'rem' THEN 'REM' ELSE initcap(stage) END AS metric,\n       100 * value / sum(value) OVER (PARTITION BY time, source, model) AS value\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN (${source:sqlstring}) AND model IN ($model) AND metric = 'health_sleep_night_stage_seconds' AND stage IN ('core', 'deep', 'rem', 'asleep_unspecified') AND $__timeFilter(time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Deep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "dark-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Core$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*REM$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "light-blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Awake$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Asleep$"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "repeat": "source",
+   "repeatDirection": "h",
+   "maxPerRow": 2
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Awakenings per night",
+   "description": "Times awake between first falling asleep and final waking.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 52,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, initcap(replace(source, '_', ' ')) AS metric, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_awakenings_count' AND $__timeFilter(time) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "row",
+   "title": "Schedule and consistency",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 58
+   },
+   "panels": []
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Bedtime",
+   "description": "When sleep began. Local time where each night happened (from the night's own time zone). After midnight reads 24h or more (25h is 1:00).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((CASE WHEN mod((s.value + o.value)::bigint, 86400) < 43200 THEN mod((s.value + o.value)::bigint, 86400) + 86400 ELSE mod((s.value + o.value)::bigint, 86400) END) * 1000)::bigint AS value\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_start_timestamp_seconds' AND $__timeFilter(s.time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Wake time",
+   "description": "When sleep ended. Local time where each night happened (from the night's own time zone).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((mod((s.value + o.value)::bigint, 86400)) * 1000)::bigint AS value\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_end_timestamp_seconds' AND $__timeFilter(s.time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Sleep midpoint",
+   "description": "Halfway between falling asleep and waking: a steady body clock keeps it steady. Local time where each night happened (from the night's own time zone).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((CASE WHEN mod(((s.value + e.value) / 2 + o.value)::bigint, 86400) > 64800 THEN mod(((s.value + e.value) / 2 + o.value)::bigint, 86400) - 86400 ELSE mod(((s.value + e.value) / 2 + o.value)::bigint, 86400) END) * 1000)::bigint AS value\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nJOIN sailhome_samples e ON e.time = s.time AND e.source = s.source AND e.model = s.model\n  AND e.db = s.db AND e.user_name = s.user_name AND e.metric = 'health_sleep_night_end_timestamp_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_start_timestamp_seconds' AND $__timeFilter(s.time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "clockms",
+     "decimals": 0,
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "0h",
+         "index": 0
+        }
+       }
+      }
+     ]
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Bedtime variation (7 nights)",
+   "description": "Standard deviation of bedtime over the last 7 nights, in minutes. Lower is more regular.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 67,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT * FROM (SELECT time, metric || ' \u00b7 bedtime' AS metric, stddev_samp(c) OVER w / 60 AS value FROM (\nSELECT s.time, initcap(replace(s.source, '_', ' ')) AS metric,\n       ((CASE WHEN mod((s.value + o.value)::bigint, 86400) < 43200 THEN mod((s.value + o.value)::bigint, 86400) + 86400 ELSE mod((s.value + o.value)::bigint, 86400) END))::bigint AS c\nFROM sailhome_samples s JOIN sailhome_samples o ON o.time = s.time AND o.source = s.source AND o.model = s.model\n  AND o.db = s.db AND o.user_name = s.user_name AND o.metric = 'health_sleep_night_utc_offset_seconds'\nWHERE s.db = '$db' AND s.user_name = '$user' AND s.source IN ($source) AND s.model IN ($model) AND s.metric = 'health_sleep_night_start_timestamp_seconds' AND s.time > $__timeFrom()::timestamptz - interval '7 days' AND $__timeTo()::timestamptz >= s.time\n) x\nWINDOW w AS (PARTITION BY metric ORDER BY time ROWS 6 PRECEDING)) v WHERE $__timeFilter(time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "m"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "type": "barchart",
+   "title": "Time asleep by night of the week",
+   "description": "Average over the selected range. A night belongs to the evening it starts.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 67,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT to_char(time AT TIME ZONE 'UTC' - interval '1 day', 'Dy') AS \"Night of\",\n       initcap(replace(source, '_', ' ')) AS source, round((avg(value) / 3600)::numeric, 2) AS hours,\n       extract(isodow FROM time AT TIME ZONE 'UTC' - interval '1 day') AS dow\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)\nGROUP BY 1, 2, 4 ORDER BY 4",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "h",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Night of",
+    "orientation": "vertical",
+    "groupWidth": 0.7,
+    "barWidth": 0.9,
+    "showValue": "never",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "transformations": [
+    {
+     "id": "groupingToMatrix",
+     "options": {
+      "rowField": "Night of",
+      "columnField": "source",
+      "valueField": "hours",
+      "emptyValue": "null"
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "Night of\\source": "Night of"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "row",
+   "title": "Overnight signals",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 75
+   },
+   "panels": []
+  },
+  {
+   "id": 25,
+   "type": "timeseries",
+   "title": "Sleeping wrist temperature, against baseline",
+   "description": "Each night's reading minus the average of the 28 readings before it. A run of nights well above 0 often comes with illness, strain or alcohol.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 76,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT * FROM (SELECT time, metric, value - avg(value) OVER (PARTITION BY metric ORDER BY time ROWS BETWEEN 28 PRECEDING AND 1 PRECEDING) AS value\nFROM (SELECT time, initcap(replace(source, '_', ' ')) AS metric, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user'\n  AND metric = 'health_sleeping_wrist_temperature_celsius' AND time > $__timeFrom()::timestamptz - interval '60 days' AND $__timeTo()::timestamptz >= time) w) v\nWHERE $__timeFilter(time) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      },
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "unit": "celsius"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Respiratory rate",
+   "description": "Breaths per minute, average of each day's readings (the Watch measures it while you sleep).",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 76,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT (day::timestamp + interval '12 hours') AT TIME ZONE 'UTC' AS time, initcap(replace(source, '_', ' ')) AS metric, sum / count AS value\nFROM sailhome_samples_by_day WHERE db = '$db' AND user_name = '$user' AND metric = 'health_respiratory_rate_breaths_per_minute'\n  AND day BETWEEN ($__timeFrom()::timestamptz AT TIME ZONE 'UTC')::date AND ($__timeTo()::timestamptz AT TIME ZONE 'UTC')::date\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Breathing disturbances",
+   "description": "Per night, from the Watch. Higher values over many nights are worth mentioning to a doctor.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT time, initcap(replace(source, '_', ' ')) AS metric, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_breathing_disturbances_count' AND $__timeFilter(time) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 28,
+   "type": "timeseries",
+   "title": "Heart rate during sleep",
+   "description": "Beats per minute between falling asleep and waking (selected sources' sleep times), per heart rate source. Worked out from every reading, so very long ranges are slower.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "WITH n AS (\n  SELECT time AS night, min(value) FILTER (WHERE metric = 'health_sleep_night_start_timestamp_seconds') AS s,\n         max(value) FILTER (WHERE metric = 'health_sleep_night_end_timestamp_seconds') AS e\n  FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND $__timeFilter(time)\n    AND metric IN ('health_sleep_night_start_timestamp_seconds', 'health_sleep_night_end_timestamp_seconds')\n  GROUP BY 1\n), ser AS (\n  SELECT id, initcap(replace(source, '_', ' ')) AS src FROM sailhome_samples_series WHERE db = '$db' AND user_name = '$user' AND metric = 'health_heart_rate_bpm'\n), r AS (\n  SELECT n.night, ser.src, x.avg, x.low\n  FROM n CROSS JOIN ser CROSS JOIN LATERAL (\n    SELECT avg(value) AS avg, min(value) AS low FROM sailhome_samples_points\n    WHERE series_id = ser.id AND time BETWEEN to_timestamp(n.s) AND to_timestamp(n.e)) x\n  WHERE x.avg IS NOT NULL\n)\nSELECT night AS time, 'Average \u00b7 ' || src AS metric, avg AS value FROM r\nUNION ALL\nSELECT night, 'Lowest \u00b7 ' || src, low FROM r\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^Lowest.*"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 29,
+   "type": "timeseries",
+   "title": "HRV during sleep",
+   "description": "Average HRV (SDNN) between falling asleep and waking. The Watch takes only a few readings a night.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 84,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "WITH n AS (\n  SELECT time AS night, min(value) FILTER (WHERE metric = 'health_sleep_night_start_timestamp_seconds') AS s,\n         max(value) FILTER (WHERE metric = 'health_sleep_night_end_timestamp_seconds') AS e\n  FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ($source) AND model IN ($model) AND $__timeFilter(time)\n    AND metric IN ('health_sleep_night_start_timestamp_seconds', 'health_sleep_night_end_timestamp_seconds')\n  GROUP BY 1\n), ser AS (\n  SELECT id, initcap(replace(source, '_', ' ')) AS src FROM sailhome_samples_series WHERE db = '$db' AND user_name = '$user' AND metric = 'health_hrv_sdnn_milliseconds'\n), r AS (\n  SELECT n.night, ser.src, x.avg, x.low\n  FROM n CROSS JOIN ser CROSS JOIN LATERAL (\n    SELECT avg(value) AS avg, min(value) AS low FROM sailhome_samples_points\n    WHERE series_id = ser.id AND time BETWEEN to_timestamp(n.s) AND to_timestamp(n.e)) x\n  WHERE x.avg IS NOT NULL\n)\nSELECT night AS time, 'Average \u00b7 ' || src AS metric, avg AS value FROM r\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 30,
+   "type": "row",
+   "title": "Sources and coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 92
+   },
+   "panels": []
+  },
+  {
+   "id": 31,
+   "type": "timeseries",
+   "title": "Nights recorded per month, by source",
+   "description": "Every source the user has, whatever is selected. Shows which source covers which years.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 93,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT date_trunc('month', time) AS time, initcap(replace(source, '_', ' ')) AS metric, count(*) AS value\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)\nGROUP BY 1, 2 ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 70,
+      "showPoints": "auto",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "none",
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "type": "table",
+   "title": "Sources and devices",
+   "description": "All time. Device is the hardware that recorded the night.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 93,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT initcap(replace(source, '_', ' ')) AS \"Source\", model AS \"Device\", count(*) AS \"Nights\",\n       to_char(min(time AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS \"First night\", to_char(max(time AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS \"Last night\"\nFROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND metric = 'health_sleep_night_asleep_seconds'\nGROUP BY 1, 2 ORDER BY 5 DESC, 3 DESC",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   }
+  },
+  {
+   "id": 33,
+   "type": "row",
+   "title": "Compare sources (A and B)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 101
+   },
+   "panels": []
+  },
+  {
+   "id": 34,
+   "type": "stat",
+   "title": "Nights compared",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 102,
+    "w": 4,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH a AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceA' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)),\n     b AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceB' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time))\nSELECT count(*) AS value FROM a JOIN b USING (time)",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 35,
+   "type": "timeseries",
+   "title": "Time asleep, A and B",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 102,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "WITH a AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceA' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)),\n     b AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceB' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time))\nSELECT time, initcap(replace('$sourceA', '_', ' ')) || ' (A)' AS metric, a.value / 3600 AS value FROM a JOIN b USING (time)\nUNION ALL\nSELECT time, initcap(replace('$sourceB', '_', ' ')) || ' (B)', b.value / 3600 FROM a JOIN b USING (time)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 10,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 36,
+   "type": "timeseries",
+   "title": "Difference per night (B \u2212 A)",
+   "description": "Only nights both A and B recorded, in the selected range. Positive: B recorded more sleep. The line is the average difference.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 102,
+    "w": 10,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "WITH a AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceA' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)),\n     b AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceB' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time))\nSELECT time, (b.value - a.value) / 60 AS \"B \u2212 A (min)\", avg((b.value - a.value) / 60) OVER () AS \"Average difference\"\nFROM a JOIN b USING (time) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 60,
+      "lineWidth": 1,
+      "showPoints": "never"
+     },
+     "unit": "m"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Average difference"
+      },
+      "properties": [
+       {
+        "id": "custom.drawStyle",
+        "value": "line"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 0
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 37,
+   "type": "table",
+   "title": "Agreement",
+   "description": "Only nights both A and B recorded, in the selected range. B \u2212 A is the average difference: a bias, one source reading higher. Gap is the average distance apart on a night, either way. Within: share of nights that close. Stage rows only where both sources record stages.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 110,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT 0 AS ord, 'Time asleep' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 1 AS ord, 'Deep' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_stage_seconds' AND a.stage = 'deep' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 2 AS ord, 'Core' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_stage_seconds' AND a.stage = 'core' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 3 AS ord, 'REM' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_stage_seconds' AND a.stage = 'rem' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 4 AS ord, 'Awake' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_stage_seconds' AND a.stage = 'awake' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 5 AS ord, 'Bedtime' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_start_timestamp_seconds' AND $__timeFilter(a.time)\nUNION ALL\nSELECT 6 AS ord, 'Wake time' AS \"Measure\", count(*) AS \"Nights\",\n       round((avg(b.value - a.value) / 60)::numeric, 1) AS \"Average B \u2212 A (min)\",\n       round((avg(abs(b.value - a.value)) / 60)::numeric, 1) AS \"Average gap (min)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 900)::int))::numeric, 0) AS \"Within 15 min (%)\",\n       round((100.0 * avg((abs(b.value - a.value) <= 1800)::int))::numeric, 0) AS \"Within 30 min (%)\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage\n  AND b.db = a.db AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_end_timestamp_seconds' AND $__timeFilter(a.time)\nORDER BY ord",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(B \u2212 A|Gap)$"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "m"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^Within.*"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "ord": true
+      },
+      "renameByName": {
+       "Average B \u2212 A (min)": "B \u2212 A",
+       "Average gap (min)": "Gap",
+       "Within 15 min (%)": "Within 15 min",
+       "Within 30 min (%)": "Within 30 min"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "barchart",
+   "title": "Average minutes per stage, A and B",
+   "description": "Only nights both A and B recorded, in the selected range.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 110,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT CASE a.stage WHEN 'rem' THEN 'REM' WHEN 'asleep_unspecified' THEN 'Asleep (no stage)' ELSE initcap(a.stage) END AS \"Stage\",\n       round((avg(a.value) / 60)::numeric) AS \"A\", round((avg(b.value) / 60)::numeric) AS \"B\"\nFROM sailhome_samples a JOIN sailhome_samples b ON b.time = a.time AND b.metric = a.metric AND b.stage = a.stage AND b.db = a.db\n  AND b.user_name = a.user_name AND b.source = '$sourceB'\nWHERE a.db = '$db' AND a.user_name = '$user' AND a.source = '$sourceA' AND a.metric = 'health_sleep_night_stage_seconds'\n  AND a.stage IN ('deep', 'core', 'rem', 'awake', 'asleep_unspecified') AND $__timeFilter(a.time)\nGROUP BY 1 ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "m"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "A"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "${sourceA:text} (A)"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "B"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "${sourceB:text} (B)"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Stage",
+    "orientation": "vertical",
+    "showValue": "auto",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   }
+  },
+  {
+   "id": 39,
+   "type": "xychart",
+   "title": "Time asleep, A against B",
+   "description": "Only nights both A and B recorded, in the selected range. One dot per night. On the diagonal the sources agree; above it B recorded more.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 119,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH a AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceA' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time)),\n     b AS (SELECT time, value FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source = '$sourceB' AND metric = 'health_sleep_night_asleep_seconds' AND $__timeFilter(time))\nSELECT a.value / 3600 AS \"A (hours)\", b.value / 3600 AS \"B (hours)\" FROM a JOIN b USING (time) ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "show": "points",
+      "pointSize": {
+       "fixed": 6
+      }
+     },
+     "unit": "h"
+    },
+    "overrides": []
+   },
+   "options": {
+    "mapping": "auto",
+    "series": [
+     {}
+    ],
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   }
+  },
+  {
+   "id": 40,
+   "type": "trend",
+   "title": "Stages through the chosen night, A and B",
+   "description": "The chosen night from both sources. 1 deep \u00b7 2 core \u00b7 2.5 asleep (no stage) \u00b7 3 REM \u00b7 4 awake \u00b7 5 in bed.",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 119,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH w AS (\n  SELECT min(value) FILTER (WHERE metric = 'health_sleep_night_start_timestamp_seconds') AS s,\n         max(value) FILTER (WHERE metric = 'health_sleep_night_end_timestamp_seconds') AS e\n  FROM sailhome_samples WHERE db = '$db' AND user_name = '$user' AND source IN ('$sourceA', '$sourceB') AND model IN ($model) AND time = ('$night'::date + interval '12 hours') AT TIME ZONE 'UTC'\n)\nSELECT round(((extract(epoch FROM t.time) - w.s) / 3600)::numeric, 3) AS \"Hours after falling asleep\",\n       initcap(replace(t.source, '_', ' ')) AS source,\n       CASE t.value WHEN 6 THEN 1 WHEN 5 THEN 2 WHEN 2 THEN 2.5 WHEN 4 THEN 3 WHEN 3 THEN 4 WHEN 1 THEN 5 END AS stage\nFROM sailhome_samples t, w\nWHERE t.db = '$db' AND t.user_name = '$user' AND t.source IN ('$sourceA', '$sourceB') AND t.model IN ($model) AND t.metric = 'health_sleep_stage_state'\n  AND t.time BETWEEN to_timestamp(w.s - 1800) AND to_timestamp(w.e + 1800)\nORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineInterpolation": "stepAfter",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hours after falling asleep"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "h"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!Hours after falling asleep).*$"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "Deep",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2": {
+            "text": "Core",
+            "index": 1
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "2.5": {
+            "text": "Asleep",
+            "index": 2
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3": {
+            "text": "REM",
+            "index": 3
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4": {
+            "text": "Awake",
+            "index": 4
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5": {
+            "text": "In bed",
+            "index": 5
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "0.5": {
+            "text": " ",
+            "index": 10
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "1.5": {
+            "text": " ",
+            "index": 11
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "3.5": {
+            "text": " ",
+            "index": 12
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "4.5": {
+            "text": " ",
+            "index": 13
+           }
+          }
+         },
+         {
+          "type": "value",
+          "options": {
+           "5.5": {
+            "text": " ",
+            "index": 14
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "min",
+        "value": 0.5
+       },
+       {
+        "id": "max",
+        "value": 5.5
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       },
+       {
+        "id": "displayName",
+        "value": "${__field.labels.source}"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Autosleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "Hours after falling asleep",
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "transformations": [
+    {
+     "id": "partitionByValues",
+     "options": {
+      "fields": [
+       "source"
+      ],
+      "keepFields": false,
+      "naming": {
+       "asLabels": true
+      }
+     }
+    },
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "Hours after falling asleep",
+      "mode": "outer"
+     }
+    }
+   ]
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}
