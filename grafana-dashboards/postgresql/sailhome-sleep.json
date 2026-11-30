@@ -22,7 +22,6 @@
     "label": "Server",
     "type": "datasource",
     "query": "grafana-postgresql-datasource",
-    "regex": "/Apple Telemetry/",
     "refresh": 1,
     "hide": 0,
     "current": {},
