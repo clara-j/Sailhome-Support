@@ -7,6 +7,8 @@ Ready-made Grafana dashboards for the data Sailhome sends, one folder per kind o
 | PostgreSQL | [Sailhome — Sleep](postgresql/sailhome-sleep.json) | Last night, stages through the night, trends, bedtime and wake time, overnight signals such as wrist temperature and HRV, and a side-by-side comparison of two sleep sources |
 | VictoriaMetrics | [Sailhome — Sleep (VictoriaMetrics)](victoriametrics/sailhome-sleep.json) | The same panels, from VictoriaMetrics |
 | VictoriaMetrics | [Sailhome — Sleep · Family](victoriametrics/sailhome-sleep-family.json) | Everyone sending to the same dataset side by side: last night, 7-night trends, schedule, averages and overnight signals, one line per person |
+| VictoriaMetrics | [Sailhome — Heart & recovery](victoriametrics/sailhome-heart.json) | One person: latest values, heart rate, resting and walking heart rate, HRV against a 60-day baseline, VO₂ max, heart rate recovery, respiratory rate, blood oxygen and wrist temperature |
+| VictoriaMetrics | [Sailhome — Heart & recovery · Family](victoriametrics/sailhome-heart-family.json) | The same measures for everyone sending to the dataset, one line per person |
 
 More dashboards, and a version for InfluxDB, will follow.
 
@@ -70,8 +72,19 @@ For a household where several people send to the same server and dataset, each u
 shows each chosen person, so you can compare them.
 
 Import it the same way as the VictoriaMetrics Sleep dashboard, then choose **People** (all by default) and one
-**Source** (Apple Watch by default). Each person keeps the same colour on every chart. Trends are 7-night averages,
+**Source** (Apple Watch by default). Each person keeps the same colour on every chart, picked from Grafana's standard palette in alphabetical order (so someone new can move the colours after them along by one). Trends are 7-night averages,
 so one short night doesn't hide the pattern; "Time asleep, night by night" shows single nights. Night works as in
 the other dashboards.
+
+## Sailhome — Heart & recovery (VictoriaMetrics)
+
+Two dashboards: one for a single person (choose **User**, and one or more **Source**s) and a **Family** one that puts
+everyone side by side (choose **People** and one **Source**). Both need **Heart & recovery** turned on in the app
+(it's part of [Sailhome Pro](../docs/sailhome-pro.md)). Import them like the Sleep dashboards.
+
+- Daily values use UTC days. Trends are averages of every reading in the 7 days up to each day.
+- A person's devices of one source are pooled by reading, so an old Watch with a few readings doesn't skew the average.
+- HRV and VO₂ max differ a lot between people, mostly by age; the family charts are best read for each person's ups
+  and downs.
 
 Found a problem or have an idea for a dashboard? Open an issue (see [Getting help](../docs/help.md)).

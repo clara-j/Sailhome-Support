@@ -1,0 +1,2124 @@
+{
+ "uid": "sailhome-heart-family-vm",
+ "title": "Sailhome \u2014 Heart & recovery \u00b7 Family (VictoriaMetrics)",
+ "tags": [
+  "sailhome",
+  "heart",
+  "family"
+ ],
+ "timezone": "utc",
+ "description": "Heart and recovery data for everyone sending to the same dataset, side by side: every panel shows each chosen person, from one source at a time. Days are UTC days.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-90d",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "prometheus",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_resting_heart_rate_bpm, db)",
+    "query": "label_values(health_resting_heart_rate_bpm, db)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "Sailhome",
+     "value": "Sailhome"
+    },
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "People",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_resting_heart_rate_bpm{db=\"$db\"}, user)",
+    "query": "label_values(health_resting_heart_rate_bpm{db=\"$db\"}, user)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": true,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": [],
+    "allValue": ".+"
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}, source)",
+    "query": "label_values(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "apple_watch",
+     "value": "apple_watch"
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Recent",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "table",
+   "title": "Last 7 days by person",
+   "description": "Averages of the last 7 days; VO\u2082 max and heart rate recovery are each person's latest in the past year (they are measured now and then).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "D",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "E",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) (last_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=~\"$user\", source=~\"$source\"}[365d]))",
+     "refId": "F",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) (last_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[365d]))",
+     "refId": "G",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Resting heart rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "HRV (SDNN)"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "ms"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Walking heart rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Respiratory rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Blood oxygen"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "VO\u2082 max"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Heart rate recovery"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Person"
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "user": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6,
+       "Value #G": 7
+      },
+      "renameByName": {
+       "user": "Person",
+       "Value #A": "Resting heart rate",
+       "Value #B": "HRV (SDNN)",
+       "Value #C": "Walking heart rate",
+       "Value #D": "Respiratory rate",
+       "Value #E": "Blood oxygen",
+       "Value #F": "VO\u2082 max",
+       "Value #G": "Heart rate recovery"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "bargauge",
+   "title": "Resting heart rate, last 7 days",
+   "description": "Average of the last 7 days, beats per minute.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d])) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d]))",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "min": 40,
+     "max": 100,
+     "decimals": 0,
+     "noValue": "Not recorded",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "minVizHeight": 16
+   }
+  },
+  {
+   "id": 4,
+   "type": "row",
+   "title": "Trends (7-day averages)",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 9
+   },
+   "panels": []
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Resting heart rate",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise. Lower usually means better recovery or fitness.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "HRV (SDNN)",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise. HRV differs a lot between people (age matters most); compare each line's ups and downs more than its level.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Walking heart rate",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Heart rate, all day",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise. Every reading, day and night.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "HRV (RMSSD)",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise. Only some sources record it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "Respiratory rate",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise. Breaths per minute, measured while asleep.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 26,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Blood oxygen",
+   "description": "Average of the readings in the 7 days up to each day, so people can be compared without daily noise.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 26,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "row",
+   "title": "Day by day",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 34
+   },
+   "panels": []
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Resting heart rate, each day",
+   "description": "One value per day (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Blood oxygen, lowest each day",
+   "description": "Lowest reading each day.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((min by (user) (min_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((min by (user) (min_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Blood oxygen readings at 92% or lower",
+   "description": "Readings per day. Occasional low readings are common (movement, fit).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (count_le_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 92))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (count_le_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 92)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "type": "row",
+   "title": "Fitness",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 43
+   },
+   "panels": []
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "VO\u2082 max",
+   "description": "Cardio fitness estimate, mL/kg\u00b7min, updated after outdoor walks, runs and hikes. Expected values depend on age and sex.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Heart rate recovery (1 minute)",
+   "description": "Drop in the first minute after a workout. Higher is better.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 44,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "type": "row",
+   "title": "Overnight signals",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 52
+   },
+   "panels": []
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Wrist temperature, against each person's baseline",
+   "description": "Each night minus that person's average of the 28 days before. Every source (only the Watch records it).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 53,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[$__interval] offset -$__interval)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[28d]))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[$__interval] offset -$__interval)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[28d])))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "celsius",
+     "decimals": 2,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Breathing disturbances (7 nights)",
+   "description": "From the Watch, average of 7 nights. Every source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 53,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[7d] offset -1d))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[7d] offset -1d)) / sum by (user) (count_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[7d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "row",
+   "title": "Averages over the range",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 61
+   },
+   "panels": []
+  },
+  {
+   "id": 23,
+   "type": "barchart",
+   "title": "Heart rate: resting, walking and all day",
+   "description": "Average over the selected range, per person.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 62,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label(union(label_set(((sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))) or (group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"measure\", \"Resting\"), label_set(((sum by (user) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))) or (group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"measure\", \"Walking\"), label_set(((sum by (user) (sum_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))) or (group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"measure\", \"All day\")), \"measure\", \"user\")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "decimals": 0,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "xField": "x",
+    "orientation": "vertical",
+    "showValue": "auto",
+    "groupWidth": 0.7,
+    "barWidth": 0.9,
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "transformations": [
+    {
+     "id": "groupingToMatrix",
+     "options": {
+      "rowField": "measure",
+      "columnField": "user",
+      "valueField": "Value",
+      "emptyValue": "null"
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "measure\\user": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "table",
+   "title": "Averages by person",
+   "description": "Average of every reading in the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 62,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "D",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "E",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])) / sum by (user) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))",
+     "refId": "F",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Resting heart rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Walking heart rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Heart rate, all day"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "HRV (SDNN)"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "ms"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Respiratory rate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Blood oxygen"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Person"
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "user": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6
+      },
+      "renameByName": {
+       "user": "Person",
+       "Value #A": "Resting heart rate",
+       "Value #B": "Walking heart rate",
+       "Value #C": "Heart rate, all day",
+       "Value #D": "HRV (SDNN)",
+       "Value #E": "Respiratory rate",
+       "Value #F": "Blood oxygen"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "row",
+   "title": "Coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 71
+   },
+   "panels": []
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Resting heart rate readings per 30 days",
+   "description": "Every source: about one a day per device that measures it, so gaps show when someone didn't wear one.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 72,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__interval]))) or (((group by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[$__interval])))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "30d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 2,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "none",
+     "min": 0,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}

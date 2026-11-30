@@ -463,9 +463,6 @@
         "value": 7
        }
       ]
-     },
-     "color": {
-      "mode": "palette-classic-by-name"
      }
     },
     "overrides": []
@@ -519,7 +516,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d) / 3600",
+     "expr": "sort_by_label((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d) / 3600) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d) / 3600)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -544,10 +541,31 @@
      },
      "unit": "h",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -583,7 +601,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 3600",
+     "expr": "sort_by_label((max by (user) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 3600) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (avg_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 3600)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -608,10 +626,31 @@
      },
      "unit": "h",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -647,7 +686,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / 60",
+     "expr": "sort_by_label((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / 60) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / 60)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -672,10 +711,31 @@
      },
      "unit": "m",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -711,7 +771,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / 60",
+     "expr": "sort_by_label((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / 60) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / 60)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -736,10 +796,31 @@
      },
      "unit": "m",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -775,7 +856,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"awake\"}[1d]))[7d:1d] offset -1d) / 60",
+     "expr": "sort_by_label((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"awake\"}[1d]))[7d:1d] offset -1d) / 60) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"awake\"}[1d]))[7d:1d] offset -1d) / 60)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -800,10 +881,31 @@
      },
      "unit": "m",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -839,7 +941,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d)",
+     "expr": "sort_by_label((100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"deep\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -864,10 +966,31 @@
      },
      "unit": "percent",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -903,7 +1026,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d)",
+     "expr": "sort_by_label((100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((100 * sum_over_time(max by (user) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=\"rem\"}[1d]))[7d:1d] offset -1d) / sum_over_time(sum by (user) (max by (user, stage) (last_over_time(health_sleep_night_stage_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\", stage=~\"deep|core|rem|asleep_unspecified\"}[1d])))[7d:1d] offset -1d))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -928,10 +1051,31 @@
      },
      "unit": "percent",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -967,7 +1111,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg_over_time(max by (user) (last_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d)",
+     "expr": "sort_by_label((avg_over_time(max by (user) (last_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg_over_time(max by (user) (last_over_time(health_sleep_night_awakenings_count{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]))[7d:1d] offset -1d))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -992,10 +1136,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1044,7 +1209,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000)",
+     "expr": "sort_by_label((max by (user) (WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c + 86400 * (c < bool 43200)) * 1000))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1070,10 +1235,31 @@
      "unit": "clockms",
      "decimals": 0,
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1109,7 +1295,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (WITH (c = (last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c) * 1000)",
+     "expr": "sort_by_label((max by (user) (WITH (c = (last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c) * 1000)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (WITH (c = (last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c) * 1000))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1135,10 +1321,31 @@
      "unit": "clockms",
      "decimals": 0,
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1174,7 +1381,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (WITH (c = ((last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 2 + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000)",
+     "expr": "sort_by_label((max by (user) (WITH (c = ((last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 2 + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000)) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (WITH (c = ((last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h) + last_over_time(health_sleep_night_end_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) / 2 + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -12h)) % 86400) (c - 86400 * (c > bool 64800)) * 1000))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1211,10 +1418,31 @@
       }
      ],
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1250,7 +1478,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -1d)) / 60",
+     "expr": "sort_by_label((max by (user) (stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -1d)) / 60) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (stddev_over_time((WITH (c = (last_over_time(health_sleep_night_start_timestamp_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) + last_over_time(health_sleep_night_utc_offset_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d])) % 86400) (c + 86400 * (c < bool 43200)))[7d:1d] offset -1d)) / 60)[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1275,10 +1503,31 @@
      },
      "unit": "m",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1314,7 +1563,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "union(label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 3))[$__range:1d]) / 3600, \"night\", \"Mon\", \"dow\", \"1\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 4))[$__range:1d]) / 3600, \"night\", \"Tue\", \"dow\", \"2\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 5))[$__range:1d]) / 3600, \"night\", \"Wed\", \"dow\", \"3\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 6))[$__range:1d]) / 3600, \"night\", \"Thu\", \"dow\", \"4\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 0))[$__range:1d]) / 3600, \"night\", \"Fri\", \"dow\", \"5\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 1))[$__range:1d]) / 3600, \"night\", \"Sat\", \"dow\", \"6\"), label_set(avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 2))[$__range:1d]) / 3600, \"night\", \"Sun\", \"dow\", \"7\"))",
+     "expr": "sort_by_label(union(label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 3))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Mon\", \"dow\", \"1\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 4))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Tue\", \"dow\", \"2\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 5))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Wed\", \"dow\", \"3\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 6))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Thu\", \"dow\", \"4\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 0))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Fri\", \"dow\", \"5\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 1))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Sat\", \"dow\", \"6\"), label_set(((avg_over_time(max by (user) (last_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1d]) and on() (day_of_week() == 2))[$__range:1d]) / 3600) or (group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0), \"night\", \"Sun\", \"dow\", \"7\")), \"dow\", \"user\")",
      "refId": "A",
      "legendFormat": "",
      "format": "table",
@@ -1328,7 +1577,7 @@
      "unit": "h",
      "decimals": 1,
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
     "overrides": []
@@ -1347,16 +1596,6 @@
     }
    },
    "transformations": [
-    {
-     "id": "sortBy",
-     "options": {
-      "sort": [
-       {
-        "field": "dow"
-       }
-      ]
-     }
-    },
     {
      "id": "groupingToMatrix",
      "options": {
@@ -1774,7 +2013,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[$__interval] offset -12h)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[28d] offset 12h))",
+     "expr": "sort_by_label((max by (user) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[$__interval] offset -12h)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[28d] offset 12h))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[$__interval] offset -12h)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=~\"$user\"}[28d] offset 12h)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1799,10 +2038,31 @@
      },
      "unit": "celsius",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1838,7 +2098,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg by (user) (avg_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\"}[$__interval] offset -$__interval))",
+     "expr": "sort_by_label((avg by (user) (avg_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\"}[$__interval] offset -$__interval))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg by (user) (avg_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=~\"$user\"}[$__interval] offset -$__interval)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1863,10 +2123,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1902,7 +2183,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "max by (user) (avg_over_time(max by (user) (last_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[1d]))[7d:1d] offset -1d))",
+     "expr": "sort_by_label((max by (user) (avg_over_time(max by (user) (last_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[1d]))[7d:1d] offset -1d))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (avg_over_time(max by (user) (last_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=~\"$user\"}[1d]))[7d:1d] offset -1d)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1927,10 +2208,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -1966,7 +2268,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg by (user) (avg_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))",
+     "expr": "sort_by_label((avg by (user) (avg_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg by (user) (avg_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -1991,10 +2293,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -2031,7 +2354,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg by (user) (min_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))",
+     "expr": "sort_by_label((avg by (user) (min_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg by (user) (min_over_time((last_over_time(health_heart_rate_bpm{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -2056,10 +2379,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -2096,7 +2440,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "avg by (user) (avg_over_time((last_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))",
+     "expr": "sort_by_label((avg by (user) (avg_over_time((last_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((avg by (user) (avg_over_time((last_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=~\"$user\"}[10m]) and on(user) count by (user) (last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) == 2 or last_over_time(health_sleep_stage_state{db=\"$db\", user=~\"$user\", source=~\"$source\"}[10m]) >= 4))[$__interval:0.004i] offset -12h)))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -2121,10 +2465,31 @@
      },
      "unit": "ms",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
@@ -2174,7 +2539,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "sum by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__interval]))",
+     "expr": "sort_by_label((sum by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__interval]))) or (((group by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (count_over_time(health_sleep_night_asleep_seconds{db=\"$db\", user=~\"$user\"}[$__interval])))[$__range:$__interval] @ end())), \"user\")",
      "refId": "A",
      "legendFormat": "{{user}}",
      "format": "time_series",
@@ -2199,10 +2564,31 @@
      },
      "unit": "none",
      "color": {
-      "mode": "palette-classic-by-name"
+      "mode": "palette-classic"
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {

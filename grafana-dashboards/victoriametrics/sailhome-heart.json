@@ -1,0 +1,2769 @@
+{
+ "uid": "sailhome-heart-vm",
+ "title": "Sailhome \u2014 Heart & recovery (VictoriaMetrics)",
+ "tags": [
+  "sailhome",
+  "heart"
+ ],
+ "timezone": "utc",
+ "description": "Heart and recovery data from the Sailhome app, in VictoriaMetrics: daily values per source. Days are UTC days. Sources are never added together.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-90d",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "prometheus",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_resting_heart_rate_bpm, db)",
+    "query": "label_values(health_resting_heart_rate_bpm, db)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "Sailhome",
+     "value": "Sailhome"
+    },
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "User",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_resting_heart_rate_bpm{db=\"$db\"}, user)",
+    "query": "label_values(health_resting_heart_rate_bpm{db=\"$db\"}, user)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}, source)",
+    "query": "label_values(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "apple_watch"
+     ],
+     "value": [
+      "apple_watch"
+     ]
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Latest",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Resting heart rate",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Beats per minute.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "HRV (SDNN)",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Day's average.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "ms",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Walking heart rate",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "VO\u2082 max",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. mL/kg\u00b7min, estimated on outdoor walks and runs.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Heart rate recovery",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Drop in the minute after a workout.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Respiratory rate",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Breaths per minute.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Blood oxygen",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Day's average.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percent",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Wrist temperature",
+   "description": "The latest day with a reading, per source; the line behind it is the selected range. Against the 28 days before.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\"}[28d])), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "celsius",
+     "noValue": "Not recorded",
+     "decimals": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "area",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Heart rate",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 9
+   },
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Heart rate, daily range",
+   "description": "Lowest, average and highest reading each day, beats per minute. Days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}} \u00b7 average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(min by (source) (min_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 lowest",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (max_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "C",
+     "legendFormat": "{{source}} \u00b7 highest",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*(lowest|highest)$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Resting heart rate",
+   "description": "Each day's resting heart rate, with a 7-day average. Lower usually means better recovery or fitness; a rise of several beats over a few days often comes with illness, stress, alcohol or hard training.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 10,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (source) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!.*average).*$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "always"
+       },
+       {
+        "id": "custom.pointSize",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*average$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Walking heart rate",
+   "description": "Average heart rate while walking, each day, with a 7-day average.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (source) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!.*average).*$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "always"
+       },
+       {
+        "id": "custom.pointSize",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*average$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Walking minus resting heart rate",
+   "description": "How far walking lifts the heart above rest, per day. A smaller gap at the same pace usually means better fitness.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 18,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map((sum by (source) (sum_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))) - (sum by (source) (sum_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "type": "row",
+   "title": "Heart rate variability",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 26
+   },
+   "panels": []
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "HRV (SDNN)",
+   "description": "Each day's average SDNN, a 7-day average and the 60-day baseline. Below the baseline for several days often means strain or poor recovery. Compare with yourself, not with others. Days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (source) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[60d])) / sum by (source) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[60d])), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "C",
+     "legendFormat": "{{source}} \u00b7 60-day baseline",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!.*(average|baseline)).*$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "always"
+       },
+       {
+        "id": "custom.pointSize",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*baseline$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "HRV (RMSSD)",
+   "description": "Beat-to-beat variability; only some sources record it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 27,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (source) (count_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "ms"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!.*average).*$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "always"
+       },
+       {
+        "id": "custom.pointSize",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "row",
+   "title": "Fitness",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 35
+   },
+   "panels": []
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "VO\u2082 max",
+   "description": "Cardio fitness estimate, mL/kg\u00b7min. The Watch updates it after outdoor walks, runs and hikes.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Heart rate recovery (1 minute)",
+   "description": "Beats per minute the heart drops in the first minute after a workout. Higher is better.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 36,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d] offset -1d)) / sum by (source) (count_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 30-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*average$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "row",
+   "title": "Breathing, oxygen and temperature",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 44
+   },
+   "panels": []
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Respiratory rate",
+   "description": "Breaths per minute, measured while asleep. Stable for most people; a lasting rise can come with illness.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 45,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)) / sum by (source) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\", source=~\"$source\"}[7d] offset -1d)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 7-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(?!.*average).*$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineWidth",
+        "value": 1
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "always"
+       },
+       {
+        "id": "custom.pointSize",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "Blood oxygen",
+   "description": "Average and lowest reading each day. Most healthy readings are 95\u2013100%. Days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 45,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) / sum by (source) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}} \u00b7 average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(min by (source) (min_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 lowest",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*lowest$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "type": "timeseries",
+   "title": "Blood oxygen readings at 92% or lower",
+   "description": "Readings per day. Occasional low readings are common (movement, fit); many nights in a row are worth mentioning to a doctor.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 45,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (count_le_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 92)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 25,
+   "type": "timeseries",
+   "title": "Sleeping wrist temperature, against baseline",
+   "description": "Each night minus the average of the 28 days before.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 53,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (WITH (w = avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) w - avg_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\"}[28d])), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "never",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "celsius",
+     "decimals": 2
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Breathing disturbances",
+   "description": "Per night, from the Watch. Elevated values over many nights are worth mentioning to a doctor.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 53,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "type": "row",
+   "title": "Coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 61
+   },
+   "panels": []
+  },
+  {
+   "id": 28,
+   "type": "table",
+   "title": "Readings by measure and source",
+   "description": "Readings in the selected range, and the first and last reading ever, every source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 62,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(sum by (source) (count_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Resting heart rate\", \"ord\", \"00\"), label_set(sum by (source) (count_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Heart rate\", \"ord\", \"01\"), label_set(sum by (source) (count_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Walking heart rate\", \"ord\", \"02\"), label_set(sum by (source) (count_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"HRV (SDNN)\", \"ord\", \"03\"), label_set(sum by (source) (count_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"HRV (RMSSD)\", \"ord\", \"04\"), label_set(sum by (source) (count_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"VO\u2082 max\", \"ord\", \"05\"), label_set(sum by (source) (count_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Heart rate recovery\", \"ord\", \"06\"), label_set(sum by (source) (count_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Respiratory rate\", \"ord\", \"07\"), label_set(sum by (source) (count_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Blood oxygen\", \"ord\", \"08\"), label_set(sum by (source) (count_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Sleeping wrist temperature\", \"ord\", \"09\"), label_set(sum by (source) (count_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=\"$user\"}[$__range])), \"measure\", \"Breathing disturbances\", \"ord\", \"10\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(min by (source) (tfirst_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Resting heart rate\", \"ord\", \"00\"), label_set(min by (source) (tfirst_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Heart rate\", \"ord\", \"01\"), label_set(min by (source) (tfirst_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Walking heart rate\", \"ord\", \"02\"), label_set(min by (source) (tfirst_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"HRV (SDNN)\", \"ord\", \"03\"), label_set(min by (source) (tfirst_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"HRV (RMSSD)\", \"ord\", \"04\"), label_set(min by (source) (tfirst_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"VO\u2082 max\", \"ord\", \"05\"), label_set(min by (source) (tfirst_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Heart rate recovery\", \"ord\", \"06\"), label_set(min by (source) (tfirst_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Respiratory rate\", \"ord\", \"07\"), label_set(min by (source) (tfirst_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood oxygen\", \"ord\", \"08\"), label_set(min by (source) (tfirst_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Sleeping wrist temperature\", \"ord\", \"09\"), label_set(min by (source) (tfirst_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Breathing disturbances\", \"ord\", \"10\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(max by (source) (tlast_over_time(health_resting_heart_rate_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Resting heart rate\", \"ord\", \"00\"), label_set(max by (source) (tlast_over_time(health_heart_rate_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Heart rate\", \"ord\", \"01\"), label_set(max by (source) (tlast_over_time(health_walking_heart_rate_average_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Walking heart rate\", \"ord\", \"02\"), label_set(max by (source) (tlast_over_time(health_hrv_sdnn_milliseconds{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"HRV (SDNN)\", \"ord\", \"03\"), label_set(max by (source) (tlast_over_time(health_hrv_rmssd_milliseconds{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"HRV (RMSSD)\", \"ord\", \"04\"), label_set(max by (source) (tlast_over_time(health_vo2_max_ml_per_kg_min{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"VO\u2082 max\", \"ord\", \"05\"), label_set(max by (source) (tlast_over_time(health_heart_rate_recovery_one_minute_bpm{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Heart rate recovery\", \"ord\", \"06\"), label_set(max by (source) (tlast_over_time(health_respiratory_rate_breaths_per_minute{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Respiratory rate\", \"ord\", \"07\"), label_set(max by (source) (tlast_over_time(health_blood_oxygen_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood oxygen\", \"ord\", \"08\"), label_set(max by (source) (tlast_over_time(health_sleeping_wrist_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Sleeping wrist temperature\", \"ord\", \"09\"), label_set(max by (source) (tlast_over_time(health_sleep_breathing_disturbances_count{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Breathing disturbances\", \"ord\", \"10\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(First|Last) reading$"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "time:YYYY-MM-DD"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "ord"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "ord": true
+      },
+      "indexByName": {
+       "measure": 0,
+       "source": 1,
+       "Value #A": 2,
+       "Value #B": 3,
+       "Value #C": 4
+      },
+      "renameByName": {
+       "measure": "Measure",
+       "source": "Source",
+       "Value #A": "Readings in range",
+       "Value #B": "First reading",
+       "Value #C": "Last reading"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}
