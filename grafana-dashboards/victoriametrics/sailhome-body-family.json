@@ -1,0 +1,1666 @@
+{
+ "uid": "sailhome-body-family-vm",
+ "title": "Sailhome \u2014 Body \u00b7 Family (VictoriaMetrics)",
+ "tags": [
+  "sailhome",
+  "body",
+  "family"
+ ],
+ "timezone": "utc",
+ "description": "Body measurements for everyone sending to the same dataset, side by side: every panel shows each chosen person, from one source at a time. Days are UTC days.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-1y",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "prometheus",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_body_mass_kg, db)",
+    "query": "label_values(health_body_mass_kg, db)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "Sailhome",
+     "value": "Sailhome"
+    },
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "People",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_body_mass_kg{db=\"$db\"}, user)",
+    "query": "label_values(health_body_mass_kg{db=\"$db\"}, user)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": true,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "options": [],
+    "allValue": ".+"
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values({__name__=~\"health_(body|bmi|lean|blood_pressure).*\", db=\"$db\", user=~\"$user\"}, source)",
+    "query": "label_values({__name__=~\"health_(body|bmi|lean|blood_pressure).*\", db=\"$db\", user=~\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "withings",
+     "value": "withings"
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Latest",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "table",
+   "title": "Latest by person",
+   "description": "Each person's latest reading in the last five years; blood pressure is the average of the last 30 days; weight change is over the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]))))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]))))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_lean_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]))))",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d]))))",
+     "refId": "D",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[30d], 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[30d], 0))",
+     "refId": "E",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[30d], 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[30d], 0))",
+     "refId": "F",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_body_temperature_celsius{db=\"$db\", user=~\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d]) > 0) and (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=~\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=~\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d]))))",
+     "refId": "G",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[1825d])) * 1000",
+     "refId": "H",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) ((last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]) > 0) and (tlast_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]) == on(user) group_left max by (user) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range])))) - max by (user) ((first_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]) > 0) and (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]) == on(user) group_left min by (user) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range]))))",
+     "refId": "I",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Weight"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "kg"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Body fat"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Lean body mass"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "kg"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "BMI"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Systolic, 30 days"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Diastolic, 30 days"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Body temperature"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "celsius"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Last weighed"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "dateTimeFromNow"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Weight change"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "kg"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Person"
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "user": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6,
+       "Value #G": 7,
+       "Value #H": 8,
+       "Value #I": 9
+      },
+      "renameByName": {
+       "user": "Person",
+       "Value #A": "Weight",
+       "Value #B": "Body fat",
+       "Value #C": "Lean body mass",
+       "Value #D": "BMI",
+       "Value #E": "Systolic, 30 days",
+       "Value #F": "Diastolic, 30 days",
+       "Value #G": "Body temperature",
+       "Value #H": "Last weighed",
+       "Value #I": "Weight change"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "row",
+   "title": "Weight and body composition",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 8
+   },
+   "panels": []
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Weight",
+   "description": "Each weigh-in. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 9,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Weight change",
+   "description": "Each weigh-in against that person's first in the selected range, so people of different sizes compare. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 9,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((100 * (max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / max by (user) ((first_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end()) > 0) and (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end()) == on(user) group_left min by (user) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end())))) - 1)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((100 * (max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / max by (user) ((first_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end()) > 0) and (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end()) == on(user) group_left min by (user) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range] @ end())))) - 1))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Body fat",
+   "description": "Share of weight that is fat. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Lean body mass",
+   "description": "Weight minus fat. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 17,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_lean_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_lean_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Body mass index",
+   "description": "kg/m\u00b2. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 17,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (last_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (last_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Body composition \u00b7 $user",
+   "description": "That person's weight split into fat and lean mass; the top edge is the weight. Lean is everything that isn't fat (muscle, water, bone and organs together): Apple Health doesn't carry muscle, water or bone separately. Days with both a weight and a body fat reading; layers are stacked, so one source at a time.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 25,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) * (1 - max by (user) (last_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / 100)",
+     "refId": "A",
+     "legendFormat": "Lean (muscle, water, bone)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by (user) (last_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) * max by (user) (last_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / 100",
+     "refId": "B",
+     "legendFormat": "Fat",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      },
+      "lineInterpolation": "linear"
+     },
+     "unit": "kg",
+     "decimals": 1,
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Fat.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Lean.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   },
+   "repeat": "user",
+   "repeatDirection": "h",
+   "maxPerRow": 2
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Blood pressure and temperature",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 34
+   },
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Systolic blood pressure",
+   "description": "The higher number. Average of each day's readings, mmHg. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0))) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Diastolic blood pressure",
+   "description": "The lower number. Average of each day's readings, mmHg. One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0))) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Body temperature",
+   "description": "Thermometer readings, highest each day (rings, which measure skin temperature, are left out). One point per day measured, joined across gaps (UTC days).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((max by (user) (max_over_time(health_body_temperature_celsius{db=\"$db\", user=~\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[$__interval] offset -$__interval) > 0)) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((max by (user) (max_over_time(health_body_temperature_celsius{db=\"$db\", user=~\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[$__interval] offset -$__interval) > 0))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "celsius",
+     "decimals": 1,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "row",
+   "title": "Averages over the range",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 43
+   },
+   "panels": []
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "Averages by person",
+   "description": "Average of every reading in the selected range, and how many weigh-ins and blood pressure readings.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0)) / sum by (user) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0)) / sum by (user) (count_gt_over_time(health_body_fat_percent{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0)) / sum by (user) (count_gt_over_time(health_bmi_kg_per_m2{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "D",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0)) / sum by (user) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "E",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "F",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum by (user) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__range], 0))",
+     "refId": "G",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Weight"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "kg"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Body fat"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "BMI"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Systolic"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Diastolic"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Weigh-ins"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Blood pressure readings"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Person"
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "user": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4,
+       "Value #E": 5,
+       "Value #F": 6,
+       "Value #G": 7
+      },
+      "renameByName": {
+       "user": "Person",
+       "Value #A": "Weight",
+       "Value #B": "Body fat",
+       "Value #C": "BMI",
+       "Value #D": "Systolic",
+       "Value #E": "Diastolic",
+       "Value #F": "Weigh-ins",
+       "Value #G": "Blood pressure readings"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "row",
+   "title": "Coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 51
+   },
+   "panels": []
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Weigh-ins per 30 days",
+   "description": "Every weigh-in from the chosen source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 52,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sort_by_label((sum by (user) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval], 0))) or (((group by (user) (count_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\"}[$__range] @ end()))) * 0 + -1000000000) unless on(user) count_over_time((sum by (user) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=~\"$user\", source=~\"$source\"}[$__interval], 0)))[$__range:$__interval] @ end())), \"user\")",
+     "refId": "A",
+     "legendFormat": "{{user}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "30d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      }
+     },
+     "unit": "none",
+     "decimals": 0,
+     "min": 0,
+     "color": {
+      "mode": "palette-classic"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byValue",
+       "options": {
+        "reducer": "max",
+        "op": "lt",
+        "value": -100000000.0
+       }
+      },
+      "properties": [
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "viz": true,
+         "legend": true,
+         "tooltip": true
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}

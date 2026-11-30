@@ -9,6 +9,8 @@ Ready-made Grafana dashboards for the data Sailhome sends, one folder per kind o
 | VictoriaMetrics | [Sailhome — Sleep · Family](victoriametrics/sailhome-sleep-family.json) | Everyone sending to the same dataset side by side: last night, 7-night trends, schedule, averages and overnight signals, one line per person |
 | VictoriaMetrics | [Sailhome — Heart & recovery](victoriametrics/sailhome-heart.json) | One person: latest values, heart rate, resting and walking heart rate, HRV against a 60-day baseline, VO₂ max, heart rate recovery, respiratory rate, blood oxygen and wrist temperature |
 | VictoriaMetrics | [Sailhome — Heart & recovery · Family](victoriametrics/sailhome-heart-family.json) | The same measures for everyone sending to the dataset, one line per person |
+| VictoriaMetrics | [Sailhome — Body](victoriametrics/sailhome-body.json) | One person: latest weight, body fat, lean mass, BMI, blood pressure, temperature and height, changes over the range, and their history |
+| VictoriaMetrics | [Sailhome — Body · Family](victoriametrics/sailhome-body-family.json) | The same measures for everyone sending to the dataset, one line per person |
 
 More dashboards, and a version for InfluxDB, will follow.
 
@@ -86,5 +88,16 @@ everyone side by side (choose **People** and one **Source**). Both need **Heart 
 - A person's devices of one source are pooled by reading, so an old Watch with a few readings doesn't skew the average.
 - HRV and VO₂ max differ a lot between people, mostly by age; the family charts are best read for each person's ups
   and downs.
+
+## Sailhome — Body (VictoriaMetrics)
+
+A single-person and a **Family** dashboard, like the Heart & recovery pair. They need **Body** turned on in the app
+(part of [Sailhome Pro](../docs/sailhome-pro.md)). Source defaults to `withings`; choose your scale or app.
+
+- Body measurements are occasional, so charts show one point per day measured, joined across gaps (UTC days). The
+  time range defaults to a year.
+- Latest values are each person's newest reading in the last five years, from whichever device took it.
+- Smart rings report skin temperature, so it is shown apart from thermometer readings.
+- **Body composition** stacks fat over lean mass (the top edge is your weight). Lean is everything that isn't fat: Apple Health doesn't carry muscle, water or bone separately, even when a scale measures them.
 
 Found a problem or have an idea for a dashboard? Open an issue (see [Getting help](../docs/help.md)).

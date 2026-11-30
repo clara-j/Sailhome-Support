@@ -1,0 +1,2477 @@
+{
+ "uid": "sailhome-body-vm",
+ "title": "Sailhome \u2014 Body (VictoriaMetrics)",
+ "tags": [
+  "sailhome",
+  "body"
+ ],
+ "timezone": "utc",
+ "description": "Body measurements from the Sailhome app, in VictoriaMetrics: weight and composition, blood pressure and temperature, per source. Days are UTC days. Sources are never added together.",
+ "editable": true,
+ "graphTooltip": 1,
+ "time": {
+  "from": "now-1y",
+  "to": "now"
+ },
+ "refresh": "",
+ "schemaVersion": 41,
+ "templating": {
+  "list": [
+   {
+    "name": "ds",
+    "label": "Server",
+    "type": "datasource",
+    "query": "prometheus",
+    "refresh": 1,
+    "hide": 0,
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "db",
+    "label": "Dataset",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_body_mass_kg, db)",
+    "query": "label_values(health_body_mass_kg, db)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": "Sailhome",
+     "value": "Sailhome"
+    },
+    "options": []
+   },
+   {
+    "name": "user",
+    "label": "User",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values(health_body_mass_kg{db=\"$db\"}, user)",
+    "query": "label_values(health_body_mass_kg{db=\"$db\"}, user)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": false,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {},
+    "options": []
+   },
+   {
+    "name": "source",
+    "label": "Source",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${ds}"
+    },
+    "definition": "label_values({__name__=~\"health_(body|bmi|lean|blood_pressure|height).*\", db=\"$db\", user=\"$user\"}, source)",
+    "query": "label_values({__name__=~\"health_(body|bmi|lean|blood_pressure|height).*\", db=\"$db\", user=\"$user\"}, source)",
+    "refresh": 1,
+    "sort": 1,
+    "multi": true,
+    "includeAll": false,
+    "hide": 0,
+    "regex": "",
+    "current": {
+     "text": [
+      "withings"
+     ],
+     "value": [
+      "withings"
+     ]
+    },
+    "options": []
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Latest",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Weight",
+   "description": "Latest weigh-in. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Body fat",
+   "description": "Latest reading. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percent",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Lean body mass",
+   "description": "Latest reading. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Last weighed",
+   "description": "When the latest weigh-in was.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])) * 1000, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "dateTimeFromNow",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Body mass index",
+   "description": "Latest reading. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Blood pressure, latest",
+   "description": "mmHg, latest reading. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}} systolic",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) > 0) and (tlast_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} diastolic",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "stat",
+   "title": "Body temperature",
+   "description": "Latest thermometer reading (rings, which measure skin temperature, are left out). Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d]) > 0) and (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "celsius",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "stat",
+   "title": "Height",
+   "description": "Latest recorded height, from any source. Latest reading in the last five years, per source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 5,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[1825d]) > 0) and (tlast_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[1825d]) == on(source) group_left max by (source) (tlast_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[1825d])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "lengthm",
+     "noValue": "Not recorded",
+     "decimals": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "stat",
+   "title": "Weight change",
+   "description": "Over the selected range. Last reading in the selected range minus the first.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 9,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))) - max by (source) ((first_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left min by (source) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     },
+     "min": null
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 11,
+   "type": "stat",
+   "title": "Body fat change",
+   "description": "Percentage points over the selected range. Last reading in the selected range minus the first.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 9,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left max by (source) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))) - max by (source) ((first_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tfirst_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left min by (source) (tfirst_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "percent",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "stat",
+   "title": "Lean mass change",
+   "description": "Over the selected range. Last reading in the selected range minus the first.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 9,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) ((last_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left max by (source) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))) - max by (source) ((first_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) > 0) and (tfirst_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range]) == on(source) group_left min by (source) (tfirst_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__range])))), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "stat",
+   "title": "Blood pressure, 30 days",
+   "description": "mmHg, average of every reading in the last 30 days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 9,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d], 0)) / sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d], 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}} systolic",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d], 0)) / sum by (source) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d], 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} diastolic",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "row",
+   "title": "Weight and body composition",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 13
+   },
+   "panels": []
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Weight",
+   "description": "Each weigh-in, with the average of the readings in the 30 days up to each day. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d] offset -1d, 0)) / sum by (source) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[30d] offset -1d, 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} \u00b7 30-day average",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*average$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Body mass index",
+   "description": "kg/m\u00b2, as the scale or app calculated it. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 14,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Body fat",
+   "description": "Share of weight that is fat. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "percent",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Lean body mass",
+   "description": "Weight minus fat. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Fat mass",
+   "description": "Weight \u00d7 body fat, on days a source recorded both. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 22,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval)) * max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / 100, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Body composition",
+   "description": "Weight split into fat and lean mass; the top edge is the weight. Lean is everything that isn't fat (muscle, water, bone and organs together): Apple Health doesn't carry muscle, water or bone separately. Days with both a weight and a body fat reading; layers are stacked, so choose one source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 16,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) * (1 - max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / 100), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "Lean (muscle, water, bone)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) * max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0) / 100, \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "Fat",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      },
+      "lineInterpolation": "linear"
+     },
+     "unit": "kg",
+     "decimals": 1,
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Fat.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Lean.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Body composition, share",
+   "description": "The same split as shares of weight, so it shows apart from weight changes. Lean is everything that isn't fat (muscle, water, bone and organs together): Apple Health doesn't carry muscle, water or bone separately. Days with both a weight and a body fat reading; layers are stacked, so choose one source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 30,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(100 - max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "Lean (muscle, water, bone)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (last_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "Fat",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      },
+      "lineInterpolation": "linear"
+     },
+     "unit": "percent",
+     "decimals": 1,
+     "min": 0,
+     "max": 100
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Fat.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Lean.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 22,
+   "type": "row",
+   "title": "Blood pressure",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 39
+   },
+   "panels": []
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "Blood pressure",
+   "description": "Average of each day's readings, mmHg. Guides commonly treat under 120 / 80 as normal and 130 / 80 or more, repeated, as high; a single reading says little. One point per day measured (the day's average); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 16,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}} systolic",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)) / sum by (source) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval] offset -$__interval, 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "{{source}} diastolic",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      },
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     },
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 120
+       },
+       {
+        "color": "red",
+        "value": 130
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*diastolic$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 24,
+   "type": "timeseries",
+   "title": "Blood pressure readings per day",
+   "description": "How many systolic readings each day.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 40,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\", source=~\"$source\"}[$__interval], 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": false,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 25,
+   "type": "row",
+   "title": "Temperature",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 48
+   },
+   "panels": []
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Body temperature",
+   "description": "Thermometer readings, highest each day. 36.1\u201337.2 \u00b0C is the usual range; 38 \u00b0C or more is a fever. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 49,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(max by (source) (max_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source!~\"ultrahuman|oura\"}[$__interval] offset -$__interval) > 0), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "celsius",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Skin temperature (ring)",
+   "description": "Smart rings report skin temperature, lower than body temperature and lower still when the ring is off; average of each day's readings.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 49,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(sum by (source) (sum_gt_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source=~\"ultrahuman|oura\"}[$__interval] offset -$__interval, 0)) / sum by (source) (count_gt_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\", source=~\"$source\", source=~\"ultrahuman|oura\"}[$__interval] offset -$__interval, 0)), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "{{source}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "celsius",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 28,
+   "type": "row",
+   "title": "Coverage",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 57
+   },
+   "panels": []
+  },
+  {
+   "id": 29,
+   "type": "table",
+   "title": "Readings by measure and source",
+   "description": "Readings in the selected range, and the first and last reading ever, every source.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 58,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(sum by (source) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Weight\", \"ord\", \"00\"), label_set(sum by (source) (count_gt_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(sum by (source) (count_gt_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(sum by (source) (count_gt_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(sum by (source) (count_gt_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(sum by (source) (count_gt_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(min by (source) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(min by (source) (tfirst_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(min by (source) (tfirst_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(min by (source) (tfirst_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(min by (source) (tfirst_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(min by (source) (tfirst_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_transform(label_map(union(label_set(max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(max by (source) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(max by (source) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(max by (source) (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(max by (source) (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(max by (source) (tlast_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(First|Last) reading$"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "time:YYYY-MM-DD"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "ord"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "ord": true
+      },
+      "indexByName": {
+       "measure": 0,
+       "source": 1,
+       "Value #A": 2,
+       "Value #B": 3,
+       "Value #C": 4
+      },
+      "renameByName": {
+       "measure": "Measure",
+       "source": "Source",
+       "Value #A": "Readings in range",
+       "Value #B": "First reading",
+       "Value #C": "Last reading"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "links": [],
+ "annotations": {
+  "list": []
+ }
+}
