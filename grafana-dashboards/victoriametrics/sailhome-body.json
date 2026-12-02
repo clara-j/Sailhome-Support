@@ -6,7 +6,7 @@
   "body"
  ],
  "timezone": "utc",
- "description": "Body measurements from the Sailhome app, in VictoriaMetrics: weight and composition, blood pressure and temperature, per source. Days are UTC days. Sources are never added together.",
+ "description": "Body measurements from the Sailhome app, in VictoriaMetrics: weight and composition, blood pressure and temperature, per source; Withings' own measurements (muscle, water, bone, body parts, arteries, feet, ECG) from its export. Days are UTC days. Sources are never added together.",
  "editable": true,
  "graphTooltip": 1,
  "time": {
@@ -1771,7 +1771,7 @@
   {
    "id": 22,
    "type": "row",
-   "title": "Blood pressure",
+   "title": "Withings",
    "collapsed": false,
    "gridPos": {
     "h": 1,
@@ -1783,6 +1783,2411 @@
   },
   {
    "id": 23,
+   "type": "stat",
+   "title": "Muscle mass",
+   "description": "Withings' muscle mass. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 24,
+   "type": "stat",
+   "title": "Body water",
+   "description": "Total body water. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 3,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 25,
+   "type": "stat",
+   "title": "Bone mass",
+   "description": "Withings' bone mineral estimate. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "noValue": "Not recorded",
+     "decimals": 2,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 26,
+   "type": "stat",
+   "title": "Visceral fat",
+   "description": "Withings' visceral fat index (fat around the organs), a score without a unit. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 9,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_visceral_fat_index{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_visceral_fat_index{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_visceral_fat_index{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 27,
+   "type": "stat",
+   "title": "Basal metabolic rate",
+   "description": "kcal a day at rest, Withings' estimate. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_basal_metabolic_rate_kcal_per_day{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_basal_metabolic_rate_kcal_per_day{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_basal_metabolic_rate_kcal_per_day{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 28,
+   "type": "stat",
+   "title": "Metabolic age",
+   "description": "Years: the age whose typical metabolic rate matches yours, Withings' estimate. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_body_metabolic_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_body_metabolic_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_body_metabolic_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 29,
+   "type": "stat",
+   "title": "Vascular age",
+   "description": "Years, Withings' estimate from pulse wave velocity. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_vascular_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_vascular_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_vascular_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 30,
+   "type": "stat",
+   "title": "Pulse wave velocity",
+   "description": "Speed of the pulse along the arteries; stiffer arteries carry it faster. Newest reading from either scale, named by the scale that took it.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 21,
+    "y": 40,
+    "w": 3,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) ((last_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) > 0) and (tlast_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d]) == on(user) group_left max by (user) (tlast_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])))), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "velocityms",
+     "noValue": "Not recorded",
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 31,
+   "type": "timeseries",
+   "title": "Body composition, Withings",
+   "description": "Weight split into fat, muscle and bone; the top edge is the weight. Fat is the weigh-in's weight minus Withings' muscle and bone mass (their muscle mass is lean mass without bone, so this equals weight \u00d7 body fat). Days with a muscle reading; either scale. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 16,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by () (last_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0) and max by () (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0)",
+     "refId": "A",
+     "legendFormat": "Bone",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by () (last_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0) and max by () (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0)",
+     "refId": "B",
+     "legendFormat": "Muscle",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "max by () (last_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0) - max by () (last_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0) - max by () (last_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0)",
+     "refId": "C",
+     "legendFormat": "Fat",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 60,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "normal"
+      },
+      "lineInterpolation": "linear"
+     },
+     "unit": "kg",
+     "decimals": 1,
+     "min": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Fat.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Muscle.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Bone.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 32,
+   "type": "timeseries",
+   "title": "Body water",
+   "description": "Total body water, and from the Body Scan the water inside and outside cells. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 44,
+    "w": 8,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}} total",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_intracellular_water_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "B",
+     "legendFormat": "Inside cells",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_extracellular_water_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "C",
+     "legendFormat": "Outside cells",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^(Inside|Outside) cells$"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 33,
+   "type": "timeseries",
+   "title": "Muscle mass",
+   "description": "Withings' muscle mass. One line per scale: Body Scan and Body Cardio estimate differently, so a step where the scale changed is the method, not the body. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 53,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 34,
+   "type": "timeseries",
+   "title": "Bone mass",
+   "description": "Withings' bone mass. One line per scale: Body Scan and Body Cardio estimate differently, so a step where the scale changed is the method, not the body. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 53,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 2
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 35,
+   "type": "timeseries",
+   "title": "Visceral fat",
+   "description": "Withings' visceral fat index, Body Scan only. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 53,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_visceral_fat_index{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 36,
+   "type": "timeseries",
+   "title": "Muscle mass by body part",
+   "description": "Muscle mass of each arm, each leg and the torso. Body Scan only, from its handle and foot electrodes. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 61,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_segment_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "A",
+     "legendFormat": "{{segment}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 37,
+   "type": "timeseries",
+   "title": "Fat mass by body part",
+   "description": "Fat mass of each arm, each leg and the torso. Body Scan only, from its handle and foot electrodes. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 61,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_segment_fat_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "A",
+     "legendFormat": "{{segment}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 38,
+   "type": "table",
+   "title": "Latest by body part",
+   "description": "Newest Body Scan values per body part. Fat-free mass is everything but fat, so it includes bone and water as well as muscle.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 61,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_segment_fat_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "A",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_segment_muscle_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "B",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_segment_fat_free_mass_kg{db=\"$db\", user=\"$user\", source=\"withings\"}[1825d])), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "C",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "kg",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "cellHeight": "sm",
+    "showHeader": true
+   },
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "segment"
+       }
+      ]
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "indexByName": {
+       "segment": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3
+      },
+      "renameByName": {
+       "segment": "Body part",
+       "Value #A": "Fat",
+       "Value #B": "Muscle",
+       "Value #C": "Fat-free"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "timeseries",
+   "title": "Pulse wave velocity",
+   "description": "Speed of the pulse wave along the arteries, measured through the feet; stiffer arteries carry it faster, so lower is generally better. Early readings without a weigh-in have no known scale. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 69,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "velocityms",
+     "decimals": 1
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 40,
+   "type": "timeseries",
+   "title": "Vascular and metabolic age",
+   "description": "Years, Withings' estimates: vascular age from pulse wave velocity, metabolic age from the basal metabolic rate (Body Scan only). One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 69,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_vascular_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "Vascular age \u00b7 {{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_metabolic_age_years{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "B",
+     "legendFormat": "Metabolic age \u00b7 {{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "^Metabolic.*"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          8,
+          6
+         ]
+        }
+       },
+       {
+        "id": "custom.showPoints",
+        "value": "never"
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 41,
+   "type": "timeseries",
+   "title": "Basal metabolic rate",
+   "description": "kcal a day at rest, Withings' estimate; Body Scan only. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 77,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_body_basal_metabolic_rate_kcal_per_day{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 42,
+   "type": "timeseries",
+   "title": "Feet: electrodermal activity",
+   "description": "Withings' 0\u2013100 score for the sweat glands' response in the soles, per foot; it reflects the small nerves of the feet. Body Scan only. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 77,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (segment) (last_over_time(withings_feet_electrodermal_activity_score{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"segment\", \"left_arm\", \"Left arm\", \"right_arm\", \"Right arm\", \"torso\", \"Torso\", \"left_leg\", \"Left leg\", \"right_leg\", \"Right leg\", \"left_foot\", \"Left foot\", \"right_foot\", \"Right foot\", \"both_feet\", \"Both feet\")",
+     "refId": "A",
+     "legendFormat": "{{segment}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 43,
+   "type": "timeseries",
+   "title": "Feet: nerve response",
+   "description": "Withings' nerve response score for the feet, the best of the two. Body Scan only. One point per day measured (the day's last reading); days are UTC days.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 77,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_feet_nerve_response_score{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval) > 0), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "{{model}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 1,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 44,
+   "type": "timeseries",
+   "title": "ECG results",
+   "description": "One point per day with an ECG (taken on a Withings device), at its result. Withings' codes as in its API: 0 no sign of atrial fibrillation, 1 signs of it, 2 inconclusive; the export's codes aren't documented. Not a diagnosis.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 85,
+    "w": 18,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "label_map(max by (model) (last_over_time(withings_ecg_afib_result{db=\"$db\", user=\"$user\", source=\"withings\"}[$__interval] offset -$__interval)), \"model\", \"body_scan\", \"Body Scan\", \"body_cardio\", \"Body Cardio\", \"unknown\", \"Scale not known\")",
+     "refId": "A",
+     "legendFormat": "ECG",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "interval": "1d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 0,
+      "fillOpacity": 0,
+      "showPoints": "always",
+      "pointSize": 5,
+      "spanNulls": true,
+      "stacking": {
+       "group": "A",
+       "mode": "none"
+      }
+     },
+     "unit": "none",
+     "min": 0,
+     "max": 2,
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "No sign of AFib",
+         "index": 0
+        },
+        "1": {
+         "text": "Signs of AFib",
+         "index": 1
+        },
+        "2": {
+         "text": "Inconclusive",
+         "index": 2
+        }
+       }
+      }
+     ],
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Apple Watch.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*Ultrahuman.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "yellow"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".*AutoSleep.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "(?i).*withings.*"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "none"
+    }
+   }
+  },
+  {
+   "id": 45,
+   "type": "stat",
+   "title": "ECGs in range",
+   "description": "How many ECG results Withings recorded in the selected range.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${ds}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 85,
+    "w": 6,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "${ds}"
+     },
+     "editorMode": "code",
+     "expr": "sum(count_over_time(withings_ecg_afib_result{db=\"$db\", user=\"$user\", source=\"withings\"}[$__range]))",
+     "refId": "A",
+     "legendFormat": "ECGs",
+     "format": "time_series",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "none",
+     "noValue": "Not recorded",
+     "decimals": 0,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "orientation": "horizontal",
+    "text": {
+     "titleSize": 12,
+     "valueSize": 22
+    }
+   }
+  },
+  {
+   "id": 46,
+   "type": "row",
+   "title": "Blood pressure",
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 91
+   },
+   "panels": []
+  },
+  {
+   "id": 47,
    "type": "timeseries",
    "title": "Blood pressure",
    "description": "Average of each day's readings, mmHg. Guides commonly treat under 120 / 80 as normal and 130 / 80 or more, repeated, as high; a single reading says little. One point per day measured (the day's average); days are UTC days.",
@@ -1792,7 +4197,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 40,
+    "y": 92,
     "w": 16,
     "h": 8
    },
@@ -1956,7 +4361,7 @@
    }
   },
   {
-   "id": 24,
+   "id": 48,
    "type": "timeseries",
    "title": "Blood pressure readings per day",
    "description": "How many systolic readings each day.",
@@ -1966,7 +4371,7 @@
    },
    "gridPos": {
     "x": 16,
-    "y": 40,
+    "y": 92,
     "w": 8,
     "h": 8
    },
@@ -2078,7 +4483,7 @@
    }
   },
   {
-   "id": 25,
+   "id": 49,
    "type": "row",
    "title": "Temperature",
    "collapsed": false,
@@ -2086,12 +4491,12 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 48
+    "y": 100
    },
    "panels": []
   },
   {
-   "id": 26,
+   "id": 50,
    "type": "timeseries",
    "title": "Body temperature",
    "description": "Thermometer readings, highest each day. 36.1\u201337.2 \u00b0C is the usual range; 38 \u00b0C or more is a fever. One point per day measured (the day's last reading); days are UTC days.",
@@ -2101,7 +4506,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 49,
+    "y": 101,
     "w": 12,
     "h": 8
    },
@@ -2214,7 +4619,7 @@
    }
   },
   {
-   "id": 27,
+   "id": 51,
    "type": "timeseries",
    "title": "Skin temperature (ring)",
    "description": "Smart rings report skin temperature, lower than body temperature and lower still when the ring is off; average of each day's readings.",
@@ -2224,7 +4629,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 49,
+    "y": 101,
     "w": 12,
     "h": 8
    },
@@ -2337,7 +4742,7 @@
    }
   },
   {
-   "id": 28,
+   "id": 52,
    "type": "row",
    "title": "Coverage",
    "collapsed": false,
@@ -2345,12 +4750,12 @@
     "h": 1,
     "w": 24,
     "x": 0,
-    "y": 57
+    "y": 109
    },
    "panels": []
   },
   {
-   "id": 29,
+   "id": 53,
    "type": "table",
    "title": "Readings by measure and source",
    "description": "Readings in the selected range, and the first and last reading ever, every source.",
@@ -2360,7 +4765,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 58,
+    "y": 110,
     "w": 24,
     "h": 9
    },
@@ -2371,7 +4776,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(union(label_set(sum by (source) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Weight\", \"ord\", \"00\"), label_set(sum by (source) (count_gt_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(sum by (source) (count_gt_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(sum by (source) (count_gt_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(sum by (source) (count_gt_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(sum by (source) (count_gt_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(union(label_set(sum by (source) (count_gt_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Weight\", \"ord\", \"00\"), label_set(sum by (source) (count_gt_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(sum by (source) (count_gt_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(sum by (source) (count_gt_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(sum by (source) (count_gt_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(sum by (source) (count_gt_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(sum by (source) (count_gt_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Height\", \"ord\", \"07\"), label_set(sum by (source) (count_gt_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Muscle mass (Withings)\", \"ord\", \"08\"), label_set(sum by (source) (count_gt_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Body water (Withings)\", \"ord\", \"09\"), label_set(sum by (source) (count_gt_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Bone mass (Withings)\", \"ord\", \"10\"), label_set(sum by (source) (count_gt_over_time(withings_segment_fat_mass_kg{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Values by body part (Withings)\", \"ord\", \"11\"), label_set(sum by (source) (count_gt_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\"}[$__range], 0)), \"measure\", \"Pulse wave velocity (Withings)\", \"ord\", \"12\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "A",
      "legendFormat": "",
      "format": "table",
@@ -2384,7 +4789,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(union(label_set(min by (source) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(min by (source) (tfirst_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(min by (source) (tfirst_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(min by (source) (tfirst_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(min by (source) (tfirst_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(min by (source) (tfirst_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(union(label_set(min by (source) (tfirst_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(min by (source) (tfirst_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(min by (source) (tfirst_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(min by (source) (tfirst_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(min by (source) (tfirst_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(min by (source) (tfirst_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(min by (source) (tfirst_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\"), label_set(min by (source) (tfirst_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Muscle mass (Withings)\", \"ord\", \"08\"), label_set(min by (source) (tfirst_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body water (Withings)\", \"ord\", \"09\"), label_set(min by (source) (tfirst_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Bone mass (Withings)\", \"ord\", \"10\"), label_set(min by (source) (tfirst_over_time(withings_segment_fat_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Values by body part (Withings)\", \"ord\", \"11\"), label_set(min by (source) (tfirst_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Pulse wave velocity (Withings)\", \"ord\", \"12\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "B",
      "legendFormat": "",
      "format": "table",
@@ -2397,7 +4802,7 @@
       "uid": "${ds}"
      },
      "editorMode": "code",
-     "expr": "label_transform(label_map(union(label_set(max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(max by (source) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(max by (source) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(max by (source) (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(max by (source) (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(max by (source) (tlast_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
+     "expr": "label_transform(label_map(union(label_set(max by (source) (tlast_over_time(health_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Weight\", \"ord\", \"00\"), label_set(max by (source) (tlast_over_time(health_body_fat_percent{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body fat\", \"ord\", \"01\"), label_set(max by (source) (tlast_over_time(health_lean_body_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Lean body mass\", \"ord\", \"02\"), label_set(max by (source) (tlast_over_time(health_bmi_kg_per_m2{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body mass index\", \"ord\", \"03\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_systolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (systolic)\", \"ord\", \"04\"), label_set(max by (source) (tlast_over_time(health_blood_pressure_diastolic_mmhg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Blood pressure (diastolic)\", \"ord\", \"05\"), label_set(max by (source) (tlast_over_time(health_body_temperature_celsius{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body temperature\", \"ord\", \"06\"), label_set(max by (source) (tlast_over_time(health_height_meters{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Height\", \"ord\", \"07\"), label_set(max by (source) (tlast_over_time(withings_body_muscle_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Muscle mass (Withings)\", \"ord\", \"08\"), label_set(max by (source) (tlast_over_time(withings_body_water_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Body water (Withings)\", \"ord\", \"09\"), label_set(max by (source) (tlast_over_time(withings_body_bone_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Bone mass (Withings)\", \"ord\", \"10\"), label_set(max by (source) (tlast_over_time(withings_segment_fat_mass_kg{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Values by body part (Withings)\", \"ord\", \"11\"), label_set(max by (source) (tlast_over_time(withings_vascular_pulse_wave_velocity_meters_per_second{db=\"$db\", user=\"$user\"}[100y])) * 1000, \"measure\", \"Pulse wave velocity (Withings)\", \"ord\", \"12\")), \"source\", \"apple_watch\", \"Apple Watch\", \"autosleep\", \"AutoSleep\", \"ultrahuman\", \"Ultrahuman\", \"oura\", \"Oura\"), \"source\", \"_\", \" \")",
      "refId": "C",
      "legendFormat": "",
      "format": "table",

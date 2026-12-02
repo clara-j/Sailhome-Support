@@ -9,7 +9,7 @@ Ready-made Grafana dashboards for the data Sailhome sends, one folder per kind o
 | VictoriaMetrics | [Sailhome — Sleep · Family](victoriametrics/sailhome-sleep-family.json) | Everyone sending to the same dataset side by side: last night, 7-night trends, schedule, averages and overnight signals, one line per person |
 | VictoriaMetrics | [Sailhome — Heart & recovery](victoriametrics/sailhome-heart.json) | One person: latest values, heart rate, resting and walking heart rate, HRV against a 60-day baseline, VO₂ max, heart rate recovery, respiratory rate, blood oxygen and wrist temperature |
 | VictoriaMetrics | [Sailhome — Heart & recovery · Family](victoriametrics/sailhome-heart-family.json) | The same measures for everyone sending to the dataset, one line per person |
-| VictoriaMetrics | [Sailhome — Body](victoriametrics/sailhome-body.json) | One person: latest weight, body fat, lean mass, BMI, blood pressure, temperature and height, changes over the range, and their history |
+| VictoriaMetrics | [Sailhome — Body](victoriametrics/sailhome-body.json) | One person: latest weight, body fat, lean mass, BMI, blood pressure, temperature and height, changes over the range, and their history; a Withings section from the Withings export |
 | VictoriaMetrics | [Sailhome — Body · Family](victoriametrics/sailhome-body-family.json) | The same measures for everyone sending to the dataset, one line per person |
 
 More dashboards, and a version for InfluxDB, will follow.
@@ -99,5 +99,9 @@ A single-person and a **Family** dashboard, like the Heart & recovery pair. They
 - Latest values are each person's newest reading in the last five years, from whichever device took it.
 - Smart rings report skin temperature, so it is shown apart from thermometer readings.
 - **Body composition** stacks fat over lean mass (the top edge is your weight). Lean is everything that isn't fat: Apple Health doesn't carry muscle, water or bone separately, even when a scale measures them.
+- **Withings** (single-person dashboard) needs the **Withings** data turned on in the app and a Withings export
+  imported. It shows what Apple Health can't store: fat, muscle and bone stacked to your weight, body water inside
+  and outside cells, muscle and fat by body part, visceral fat, pulse wave velocity, vascular and metabolic age, the
+  feet scores and ECG results. Body Cardio and Body Scan estimate differently, so each scale has its own line.
 
 Found a problem or have an idea for a dashboard? Open an issue (see [Getting help](../docs/help.md)).
